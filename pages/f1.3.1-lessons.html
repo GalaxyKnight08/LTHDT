@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.3.1 — Biên soạn bài học &amp; học liệu số | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.3.1 · BÀI HỌC &amp; HỌC LIỆU SỐ</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Biên soạn, sắp xếp bài học &amp; học liệu số</h1>
+          <label class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface-variant">Lớp phụ trách:</span>
+            <select id="select-class" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-1.5 font-body text-body-md"></select>
+          </label>
+          <div id="select-class-schedule"></div>
+        </div>
+        <button id="btn-new-lesson" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>Thêm bài học mới</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section class="lg:col-span-5 flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-gutter-xs">
+            <span id="lessons-count" class="font-label text-label-lg text-light-on-surface">Thứ tự bài học (0)</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-edit-order" type="button" class="hidden px-2.5 py-1 rounded bg-light-surface-container-lowest border border-light-primary text-light-primary hover:bg-light-surface-container-low font-label text-label-sm">Sửa thứ tự</button>
+              <button id="btn-cancel-order" type="button" class="hidden px-2.5 py-1 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">Hủy</button>
+              <button id="btn-save-order" type="button" class="hidden px-2.5 py-1 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-sm">Lưu thứ tự</button>
+            </div>
+          </div>
+          <span id="lessons-order-hint" class="hidden px-gutter-xs font-label text-label-sm text-light-primary">Dùng mũi tên ↑/↓ sắp xếp trên màn hình, rồi bấm Lưu thứ tự để đồng bộ 1 lần.</span>
+          <div id="lessons-list" class="flex flex-col gap-gutter-sm"></div>
+        </section>
+
+        <section class="lg:col-span-7 flex flex-col gap-gutter-lg">
+          <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant">THÔNG TIN BÀI HỌC</span>
+                <h2 id="lesson-editor-heading" class="font-headline text-headline-md text-light-on-surface">Chọn hoặc tạo bài học</h2>
+              </div>
+            </header>
+
+            <form id="lesson-form" novalidate class="flex flex-col gap-gutter-md">
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md">
+                <label class="md:col-span-3 flex flex-col gap-1">
+                  <span class="font-label text-label-lg">Tiêu đề bài học *</span>
+                  <input id="lesson-title-input" type="text" required aria-describedby="err-lesson-title-input" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                  <span id="err-lesson-title-input" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-lg">Thứ tự *</span>
+                  <input id="lesson-order-input" type="number" min="1" value="1" required aria-describedby="err-lesson-order-input" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+                  <span id="err-lesson-order-input" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                </label>
+              </div>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Mục tiêu &amp; hướng dẫn bài học</span>
+                <textarea id="lesson-desc-input" rows="2" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md"></textarea>
+              </label>
+
+              <div class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <label id="lesson-published-label" class="inline-flex items-center gap-2 cursor-not-allowed opacity-70">
+                  <input id="lesson-published" type="checkbox" class="rounded border-light-outline-variant text-light-primary">
+                  <span class="font-label text-label-lg">Xuất bản cho học viên</span>
+                </label>
+                <span id="lesson-published-hint" class="font-label text-label-sm text-light-on-surface-variant">Bấm Sửa để bật/tắt xuất bản.</span>
+              </div>
+
+              <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <button id="delete-lesson-btn" type="button" class="inline-flex items-center gap-2 px-gutter-md py-2 rounded font-label text-label-lg">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                    <span>Xóa bài học</span>
+                  </button>
+                  <span id="delete-lesson-hint" class="font-body text-body-md text-light-on-surface-variant"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <button id="btn-edit-lesson" type="button" class="hidden px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-primary text-light-primary hover:bg-light-surface-container-low font-label text-label-lg">Sửa</button>
+                  <button id="btn-cancel-lesson" type="button" class="hidden px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">Hủy</button>
+                  <button id="btn-save-lesson" type="submit" class="hidden inline-flex items-center gap-2 px-gutter-lg py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">Lưu thay đổi</button>
+                </div>
+              </footer>
+            </form>
+
+            <!-- T06 Materials Block -->
+            <div id="materials-section" class="flex flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">Học liệu số đính kèm</h3>
+                <span class="font-body text-body-md text-light-on-surface-variant">Tải lên hoặc gắn đường dẫn học liệu cho bài học đang chọn.</span>
+              </div>
+
+              <form id="material-form" novalidate class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-end">
+                <label class="md:col-span-12 flex flex-col gap-1">
+                  <span class="font-label text-label-sm">Chọn tệp từ máy tính (PDF, Audio, Video, Ảnh — tối đa 25 MB)</span>
+                  <input id="mat-file" type="file" accept=".pdf,audio/*,video/mp4,video/webm,image/png,image/jpeg,image/webp" aria-describedby="err-mat-file mat-upload-status" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+                  <span id="err-mat-file" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                  <span id="mat-upload-status" class="font-label text-label-sm text-light-on-surface-variant">Chọn tệp để tải lên khi bấm "Thêm", hoặc dán đường dẫn URL bên dưới.</span>
+                </label>
+                <label class="md:col-span-4 flex flex-col gap-1">
+                  <span class="font-label text-label-sm">Tên học liệu *</span>
+                  <input id="mat-title" type="text" placeholder="Slide Unit 4.pdf" required aria-describedby="err-mat-title" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+                  <span id="err-mat-title" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                </label>
+                <label class="md:col-span-3 flex flex-col gap-1">
+                  <span class="font-label text-label-sm">Định dạng</span>
+                  <select id="mat-type" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+                    <option value="PDF">PDF</option>
+                    <option value="AUDIO">Audio</option>
+                    <option value="VIDEO">Video</option>
+                    <option value="LINK">Liên kết</option>
+                  </select>
+                </label>
+                <label class="md:col-span-3 flex flex-col gap-1">
+                  <span class="font-label text-label-sm">Hoặc dán URL ngoài</span>
+                  <input id="mat-url" type="text" placeholder="https://..." aria-describedby="err-mat-url" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-mono text-[12px]">
+                  <span id="err-mat-url" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                </label>
+                <div class="md:col-span-2">
+                  <button id="btn-add-material" type="submit" class="w-full px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">Thêm</button>
+                </div>
+              </form>
+
+              <div id="materials-list" class="flex flex-col gap-gutter-sm"></div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/lessonsController.js"></script>
+</body>
+</html>

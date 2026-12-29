@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.5.1 — Thông báo học tập | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div>
+          <span class="font-label text-label-sm text-light-primary">F1.5.1 · THÔNG BÁO HỌC TẬP</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Gửi, đọc &amp; xóa thông báo học tập</h1>
+        </div>
+        <label class="inline-flex items-center gap-2 font-label text-label-lg cursor-pointer">
+          <input id="chk-unread-only" type="checkbox" class="rounded text-light-primary">
+          <span>Chỉ hiện chưa đọc</span>
+        </label>
+      </div>
+
+      <!-- Compose (Admin / Teacher only) -->
+      <section id="compose-panel" class="rounded bg-light-surface-container-low border border-light-outline-variant p-4 sm:p-gutter-lg">
+        <h2 class="font-headline text-headline-md mb-gutter-md">Soạn &amp; gửi thông báo tới lớp</h2>
+        <form id="compose-form" novalidate class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-start">
+          <label class="md:col-span-4 flex flex-col gap-1">
+            <span class="font-label text-label-sm">Lớp học nhận thông báo *</span>
+            <select id="compose-class" aria-describedby="err-compose-class" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md"></select>
+            <span id="err-compose-class" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+          </label>
+          <label class="md:col-span-8 flex flex-col gap-1">
+            <span class="font-label text-label-sm">Tiêu đề *</span>
+            <input id="compose-title" type="text" required aria-describedby="err-compose-title" placeholder="Nhắc lịch ôn tập / kiểm tra..." class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <span id="err-compose-title" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+          </label>
+          <label class="md:col-span-10 flex flex-col gap-1">
+            <span class="font-label text-label-sm">Nội dung *</span>
+            <input id="compose-content" type="text" required aria-describedby="err-compose-content" placeholder="Nhập nội dung thông báo gửi học viên trong lớp..." class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <span id="err-compose-content" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+          </label>
+          <div class="md:col-span-2 flex md:pt-5">
+            <button type="submit" class="w-full px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">Gửi thông báo</button>
+          </div>
+          <p id="compose-recipients-hint" class="md:col-span-12 font-body text-body-md text-light-primary"></p>
+        </form>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <article class="lg:col-span-5 rounded bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+          <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-lg">Hộp thư thông báo</span>
+            <span id="notif-count" class="font-mono text-mono-md text-light-on-surface-variant">0</span>
+          </div>
+          <div id="notif-list" class="max-h-[480px] overflow-y-auto"></div>
+        </article>
+
+        <article id="notif-detail-card" class="lg:col-span-7 rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-md"></article>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/notificationsController.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+\section{Checklist minh chứng và câu hỏi phản biện}\label{app:evidence}
+\begingroup\small\setstretch{1.10}\setlength{\parindent}{0.8cm}\setlength{\parskip}{0.26em}
+
+\subsection*{A.1. Checklist kiểm tra trước khi nộp và bảo vệ}
+
+\begin{table}[H]
+\centering
+\caption{Danh sách rà soát minh chứng bàn giao đồ án MI4090}\label{tab:checklist}
+\footnotesize\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{| C{0.8cm} | L{5.4cm} | C{2.3cm} | L{6.5cm} |}
+\hline
+\textbf{STT} & \textbf{Hạng mục minh chứng} & \textbf{Trạng thái} & \textbf{Ghi chú thực tế} \\
+\hline
+1 & Mã nguồn sạch, chạy không cần CDN Tailwind & Đạt & Đã gộp vào 1 tệp \texttt{assets/lexisedu.css} (30 KB). \\ \hline
+2 & Kết nối live Supabase \texttt{lexisLMS SA} & Đạt & 14 bảng, 44 RLS, 7 RPC, 12 Realtime, Edge \texttt{manage-users} v2. \\ \hline
+3 & Xác thực 2 lớp TOTP Admin + công tắc tắt & Đạt & Đã kiểm chứng QR SVG + \texttt{private.app\_is\_admin()} + \texttt{manage-users} v2. \\ \hline
+4 & Ảnh kiểm thử thủ công \texttt{tests/images/} & Cần bổ sung & Đã có 117 ảnh; thiếu \texttt{f1.1.1}, \texttt{f1.3.1 TC-02}, \texttt{f1.4.2 TC-02}. \\ \hline
+5 & Đồng bộ slide Canva \texttt{DAHc5ISFV4k} & Chờ cập nhật & Cần đồng bộ các con số 20 lá $\times$ 14 bảng, 2 KPI \texttt{frm019b/c} và 79,2\%. \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection*{A.2. Bộ câu hỏi phản biện vấn đáp ngắn gọn}
+
+\textbf{Câu 1: Vì sao tách riêng \texttt{IDataStoreAdapter} thay vì viết thẳng ánh xạ cột trong Service?}\\
+Nhờ mẫu \textit{Adapter}, tầng nghiệp vụ và thực thể miền không bị ràng buộc vào quy ước \texttt{snake\_case} của Supabase PostgREST. Khi chuyển nguồn dữ liệu (ví dụ sang \texttt{CamelCaseDtoAdapter} hoặc API khác), chỉ cần đổi adapter ở \texttt{appContainer.js}, không sửa bất kỳ dịch vụ hay thực thể nào.
+
+\textbf{Câu 2: Tại sao trong chế độ Supabase lại có cờ \texttt{persistedByRpc} ở \texttt{NotificationObserver}?}\\
+Trên chế độ Mock, \texttt{NotificationObserver} là nơi tạo thông báo \texttt{C*} vào \texttt{T14}. Trên Supabase, các giao dịch quan trọng (ghi danh, chấm điểm, cấp/thu hồi chứng chỉ) nằm trong RPC \texttt{SECURITY DEFINER} và tự chèn \texttt{T14} nguyên tử ngay trong transaction PostgreSQL. Cờ \texttt{persistedByRpc} ngăn Observer chèn trùng thông báo lần hai.
+
+\textbf{Câu 3: Vì sao bỏ chỉ số ``Tỷ lệ bài học có học liệu'' (\texttt{frm019a}) khỏi \texttt{F1.5.5}?}\\
+Trong giảng dạy tiếng Anh thực tế, nhiều buổi thực hành nói hoặc ôn tập trực tiếp không cần đính kèm tệp học liệu số; nếu chấm KPI giảng viên dựa vào tỷ lệ này sẽ gây đánh giá thiếu công bằng. Do đó chỉ giữ lại hai chỉ số đo trực tiếp trách nhiệm phản hồi là tỷ lệ chấm đúng hạn $\leq 5$ ngày (\texttt{frm019b}) và thời gian giải đáp trung bình (\texttt{frm019c}).
+
+\textbf{Câu 4: Tắt MFA trên tài khoản Admin có tạo lỗ hổng hay mâu thuẫn bảo mật không?}\\
+Không có lỗ hổng âm thầm: hàm \texttt{private.app\_is\_admin()} và Edge Function \texttt{manage-users} v2 đều tra trực tiếp \texttt{auth.mfa\_factors}. Khi công tắc đang bật (tồn tại factor \texttt{verified}), cả tầng RLS lẫn Edge Function đều ép buộc \texttt{aal2} (không thể bỏ qua bằng API); để tắt phải xác minh lại mã OTP 6 số rồi mới xóa factor, phục vụ đúng tình huống bàn giao tài khoản cho giảng viên chấm bài.
+
+\textbf{Câu 5: Đâu là hạn chế lớn nhất về mô hình dữ liệu hiện tại?}\\
+Bảng \texttt{T14 notifications} thiết kế phẳng nên khi gửi thông báo cho lớp $N$ học viên sẽ tạo $N$ bản ghi độc lập (người gửi thấy $N$ dòng) và thao tác xóa cứng ảnh hưởng chung cả hai phía. Bản báo cáo đã ghi nhận minh bạch hạn chế này và đề xuất tách bảng người nhận hoặc bổ sung hai cờ xóa mềm ở phiên bản sau.
+
+\textbf{Câu 6: Vì sao báo cáo \texttt{F1.5.3} lại xếp ``Kỹ năng cần ưu tiên'' theo \% đạt chuẩn thay vì điểm trung bình thô?}\\
+Khi lọc gộp nhiều lớp có chuẩn đầu ra khác nhau (như 6,5 và 7,0), điểm trung bình thô có thể bị nghịch lý Simpson (ví dụ Speaking trung bình 6,0 nhưng 100\% đạt chuẩn, trong khi Reading trung bình 6,5 nhưng có học viên dưới chuẩn). Hàm \texttt{compareSkillRank} xếp theo \textit{\% đạt chuẩn $\rightarrow$ độ lệch trung bình so với chuẩn $\rightarrow$ điểm trung bình} giúp khớp hoàn toàn với danh sách học viên cần hỗ trợ.
+
+\textbf{Câu 7: Làm sao đảm bảo giảng viên không bị mất dữ liệu khi đang chấm hay soạn thảo mà có sự kiện Realtime tới?}\\
+Trong \texttt{appShell.js}, hàm \texttt{isTypingInForm()} kiểm tra xem con trỏ người dùng có đang nằm trong \texttt{input}, \texttt{textarea} hay \texttt{select} của biểu mẫu hay không; nếu có thì tạm hoãn tự render lại và chỉ cập nhật badge chuông thông báo, còn riêng màn hình phòng thi \texttt{F1.4.3} không bao giờ tự vẽ lại giữa lượt thi.
+\endgroup

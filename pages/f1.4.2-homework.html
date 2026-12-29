@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.4.2 — Thực hiện, nộp &amp; cập nhật bài tập | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.4.2 · BÀI TẬP THƯỜNG XUYÊN</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Thực hiện, nộp &amp; cập nhật bài tập thường xuyên</h1>
+          <label class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="font-label text-label-lg text-light-on-surface-variant">Lớp học:</span>
+            <select id="select-class" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+          </label>
+          <div id="select-class-schedule"></div>
+        </div>
+        <a href="f1.4.3-exam.html" class="inline-flex items-center gap-2 px-gutter-md py-2 rounded bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">fullscreen</span>
+          <span>Vào Phòng thi Giám sát</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section id="hw-list" class="lg:col-span-5 flex flex-col gap-gutter-sm"></section>
+        <section class="lg:col-span-7">
+          <article id="hw-detail" class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-lg"></article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/homeworkController.js"></script>
+</body>
+</html>

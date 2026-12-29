@@ -1,0 +1,25 @@
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.lof
+report/*.lot
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+report/*.bbl
+report/*.blg
+report/*.xdv
+
+# Dependencies, env & OS artifacts
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Internal tooling folders
+_bmad/
+_bmad-output/

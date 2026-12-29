@@ -1,0 +1,225 @@
+\section{Phân tích}
+
+\subsection{Sơ đồ phân rã chức năng}\label{sec:bfd}
+
+Từ mục tiêu tinh gọn đã xác định ở Chương 1, hệ thống \textbf{LexisEdu LMS} được phân rã theo cây phân rã chức năng (BFD) 3 cấp gồm \textbf{5 nhánh cấp 2} (3 nhánh quản trị dùng chung là \texttt{F1.1}, \texttt{F1.2}, \texttt{F1.5} và 2 nhánh đặc thù đào tạo tiếng Anh là \texttt{F1.3}, \texttt{F1.4}) với tổng cộng \textbf{20 chức năng lá} từ \texttt{F1.1.1} đến \texttt{F1.5.5}. Hình~\ref{fig:bfd} mô tả toàn bộ cấu trúc phân rã này.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.45cm,
+  root/.style={draw=black,fill=white,line width=1.1pt,align=center,font=\small\bfseries,minimum width=7.6cm,minimum height=0.8cm},
+  br/.style={draw=black,fill=white,line width=0.8pt,align=center,font=\scriptsize\bfseries,text width=2.85cm,minimum height=0.95cm},
+  leaf/.style={draw=black,fill=white,line width=0.45pt,align=left,font=\fontsize{6.5}{7.8}\selectfont,text width=2.85cm,inner sep=3.2pt},
+  line/.style={draw=black,line width=0.55pt}
+]
+  \node[root] (F1) {F1. HỆ THỐNG LEXISEDU LMS (5 nhánh $\cdot$ 20 lá)};
+
+  \node[br,below=0.85cm of F1] (B3) {F1.3 Bài học\\\& Tiến độ (3)};
+  \node[br,left=0.28cm of B3] (B2) {F1.2 Khóa, Lớp\\\& Ghi danh (3)};
+  \node[br,left=0.28cm of B2] (B1) {F1.1 Hệ thống\\\& Tài khoản (3)};
+  \node[br,right=0.28cm of B3] (B4) {F1.4 Đánh giá\\\& Chứng chỉ (6)};
+  \node[br,right=0.28cm of B4] (B5) {F1.5 Thông báo\\\& Báo cáo (5)};
+
+  \coordinate (bus) at ($(F1.south)+(0,-0.38)$);
+  \draw[line] (F1.south) -- (bus);
+  \draw[line] (B1.north |- bus) -- (B5.north |- bus);
+  \foreach \b in {B1,B2,B3,B4,B5} { \draw[line] (\b.north |- bus) -- (\b.north); }
+
+  \node[leaf,below=0.3cm of B1] (L11) {\textbf{F1.1.1} Đăng nhập, phiên \& MFA Admin};
+  \node[leaf,below=0.14cm of L11] (L12) {\textbf{F1.1.2} Quản lý \& đặt lại MK tài khoản};
+  \node[leaf,below=0.14cm of L12] (L13) {\textbf{F1.1.3} Hồ sơ, đổi MK \& công tắc TOTP};
+
+  \node[leaf,below=0.3cm of B2] (L21) {\textbf{F1.2.1} Khóa học chuẩn đầu ra \& lưu trữ};
+  \node[leaf,below=0.14cm of L21] (L22) {\textbf{F1.2.2} Lớp học, lịch học \& phân công GV};
+  \node[leaf,below=0.14cm of L22] (L23) {\textbf{F1.2.3} Ghi danh \& trạng thái theo học};
+
+  \node[leaf,below=0.3cm of B3] (L31) {\textbf{F1.3.1} Biên soạn bài học \& học liệu};
+  \node[leaf,below=0.14cm of L31] (L32) {\textbf{F1.3.2} Các bài học \& đánh dấu hoàn thành};
+  \node[leaf,below=0.14cm of L32] (L33) {\textbf{F1.3.3} Tiến độ học tập theo nhịp lớp};
+
+  \node[leaf,below=0.3cm of B4] (L41) {\textbf{F1.4.1} Giao bài \& đề thi (tệp, kỹ năng)};
+  \node[leaf,below=0.14cm of L41] (L42) {\textbf{F1.4.2} Nộp bài tập thường xuyên (bản nháp)};
+  \node[leaf,below=0.14cm of L42] (L43) {\textbf{F1.4.3} Phòng thi giám sát trực tuyến};
+  \node[leaf,below=0.14cm of L43] (L44) {\textbf{F1.4.4} Chấm điểm 4 kỹ năng \& trả KQ};
+  \node[leaf,below=0.14cm of L44] (L45) {\textbf{F1.4.5} Hỏi đáp 1--1 sau chấm (CR)};
+  \node[leaf,below=0.14cm of L45] (L46) {\textbf{F1.4.6} Cấp, xác thực \& thu hồi CC Snapshot};
+
+  \node[leaf,below=0.3cm of B5] (L51) {\textbf{F1.5.1} Thông báo học tập};
+  \node[leaf,below=0.14cm of L51] (L52) {\textbf{F1.5.2} BC bảng điểm theo lớp};
+  \node[leaf,below=0.14cm of L52] (L53) {\textbf{F1.5.3} BC năng lực 4 kỹ năng (3 tab)};
+  \node[leaf,below=0.14cm of L53] (L54) {\textbf{F1.5.4} BC cấp phát \& thu hồi CC};
+  \node[leaf,below=0.14cm of L54] (L55) {\textbf{F1.5.5} BC hiệu suất GV (\texttt{frm019b/c})};
+
+  \foreach \b/\l in {B1/L11,B2/L21,B3/L31,B4/L41,B5/L51} { \draw[line] (\b.south) -- (\l.north); }
+  \draw[line] (L11.south)--(L12.north) (L12.south)--(L13.north);
+  \draw[line] (L21.south)--(L22.north) (L22.south)--(L23.north);
+  \draw[line] (L31.south)--(L32.north) (L32.south)--(L33.north);
+  \draw[line] (L41.south)--(L42.north) (L42.south)--(L43.north) (L43.south)--(L44.north) (L44.south)--(L45.north) (L45.south)--(L46.north);
+  \draw[line] (L51.south)--(L52.north) (L52.south)--(L53.north) (L53.south)--(L54.north) (L54.south)--(L55.north);
+\end{tikzpicture}}%
+\caption{Sơ đồ phân rã chức năng}\label{fig:bfd}
+\end{figure}
+
+Mỗi chức năng lá ánh xạ trực tiếp 1--1 tới đúng một trang HTML trong thư mục gốc và \texttt{pages/}.
+
+\subsection{Mô hình thực thể liên kết}\label{sec:erd}
+
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  ent/.style={draw=black,fill=white,line width=0.65pt,align=center,font=\fontsize{6.6}{7.9}\selectfont,minimum width=3.15cm,minimum height=0.88cm,inner sep=3pt},
+  rel/.style={draw=black,line width=0.5pt},
+  lbl/.style={font=\fontsize{5.8}{6.5}\selectfont,fill=white,inner sep=1.2pt}
+]
+  % Hàng 1: Tài khoản - Khóa - Lớp - Ghi danh
+  \node[ent] (T01) at (0,0) {\textbf{T01 users}\\PK id, auth\_uid, role};
+  \node[ent] (T02) at (4.1,0) {\textbf{T02 courses}\\PK id, code, min\_score};
+  \node[ent] (T03) at (8.3,0) {\textbf{T03 classes}\\PK id, FK course\_id, teacher\_id};
+  \node[ent] (T04) at (12.8,0) {\textbf{T04 enrollments (n--n)}\\PK id, FK class\_id, student\_id};
+
+  % Hàng 2: Học liệu - Bài học - Tiến độ - Chứng chỉ
+  \node[ent] (T06) at (0,-2.35) {\textbf{T06 materials}\\PK id, FK lesson\_id, file\_url};
+  \node[ent] (T05) at (4.1,-2.35) {\textbf{T05 lessons}\\PK id, FK class\_id, order\_index};
+  \node[ent] (T07) at (8.3,-2.35) {\textbf{T07 lesson\_progress (n--n)}\\PK id, FK enrollment\_id, lesson\_id};
+  \node[ent] (T13) at (12.8,-2.35) {\textbf{T13 certificates}\\PK id, UQ enrollment\_id, *\_snap};
+
+  % Hàng 3: Bài đánh giá - Bài nộp - Vi phạm
+  \node[ent] (T08) at (4.1,-4.65) {\textbf{T08 assessments}\\PK id, FK class\_id, attachment\_url};
+  \node[ent] (T09) at (8.3,-4.65) {\textbf{T09 submissions (n--n)}\\PK id, FK assessment\_id, enrollment\_id};
+  \node[ent] (T10) at (12.8,-4.65) {\textbf{T10 exam\_violation\_logs}\\PK id, FK submission\_id (CR)};
+
+  % Hàng 4: Thông báo - Kết quả - Hỏi đáp
+  \node[ent] (T14) at (0,-6.95) {\textbf{T14 notifications}\\PK id, FK sender\_id, recipient\_id};
+  \node[ent] (T11) at (8.3,-6.95) {\textbf{T11 assessment\_results}\\PK id, UQ submission\_id, L/S/R/W};
+  \node[ent] (T12) at (12.8,-6.95) {\textbf{T12 result\_discussions}\\PK id, FK result\_id, sender\_id (CR)};
+
+  % Các đường quan hệ sạch không chạm chữ
+  \draw[rel] (T02.east) -- node[lbl,above]{1:N} (T03.west);
+  \draw[rel] (T03.east) -- node[lbl,above]{1:N} (T04.west);
+  \draw[rel] (T01.north) -- ++(0,0.48) -| node[lbl,pos=0.25,above]{1:N (GV)} (T03.north);
+  \draw[rel] (T01.north) -- ++(0,0.88) -| node[lbl,pos=0.25,above]{1:N (HV)} (T04.north);
+
+  \draw[rel] (T03.south west) ++(0.25,0) |- ($(T05.north)+(0,0.55)$) -- node[lbl,pos=0.45,right]{1:N} (T05.north);
+  \draw[rel] (T05.west) -- node[lbl,above]{1:N} (T06.east);
+  \draw[rel] (T05.east) -- node[lbl,above]{1:N} (T07.west);
+  \draw[rel] (T04.south west) ++(0.4,0) |- ($(T07.north)+(0,0.45)$) -- node[lbl,pos=0.4,right]{1:N} (T07.north);
+  \draw[rel] (T04.south) -- node[lbl,right]{1:0..1} (T13.north);
+
+  \draw[rel] (T03.south) ++(0.6,0) -- ++(0,-1.25) -| ($(T08.north east)+(-0.35,0)$) node[lbl,pos=0.25,above]{1:N};
+  \draw[rel] (T08.east) -- node[lbl,above]{1:N} (T09.west);
+  \draw[rel] (T04.east) -- ++(0.55,0) -- ++(0,-3.85) -| node[lbl,pos=0.1,right]{1:N} ($(T09.north east)+(-0.4,0)$);
+  \draw[rel] (T09.east) -- node[lbl,above]{1:N} (T10.west);
+
+  \draw[rel] (T09.south) -- node[lbl,right]{1:0..1} (T11.north);
+  \draw[rel] (T11.east) -- node[lbl,above]{1:N} (T12.west);
+  \draw[rel] (T01.south west) ++(0.25,0) -- ++(-0.6,0) |- node[lbl,pos=0.25,left]{1:N} (T14.west);
+\end{tikzpicture}}%
+\caption{Mô hình thực thể liên kết gồm 14 thực thể chuẩn 3NF của LexisEdu LMS}\label{fig:erd}
+\end{figure}
+
+
+\subsection{Ma trận CRUD}\label{sec:crud}
+
+Ma trận CRUD $20 \times 14$ kiểm tra tính khép kín giữa 20 chức năng lá và 14 bảng dữ liệu: mọi bảng đều có ít nhất một chức năng tạo (\texttt{C}), một chức năng đọc (\texttt{R}) và ánh xạ đúng sang ba nhóm repository trong \texttt{LmsRepositories.js} (\textbf{8 bảng CRU}: \texttt{T01--T04, T07, T09, T11, T13}; \textbf{2 bảng CR chỉ ghi thêm}: \texttt{T10, T12}; \textbf{4 bảng CRUD}: \texttt{T05, T06, T08, T14}; trên giao diện \texttt{F1.4.1}, bảng \texttt{T08} chỉ mở tạo/đọc/sửa để bảo toàn lịch sử bài nộp). Ký hiệu \texttt{C*} biểu thị bản ghi thông báo tự động sinh qua mẫu thiết kế \textit{Observer} (hoặc trực tiếp trong RPC giao dịch trên Supabase).
+
+\begin{table}[H]
+\centering
+\caption{Ma trận CRUD ($20 \times 14$) giữa chức năng lá và 14 bảng \texttt{T01--T14}}\label{tab:crud}
+\fontsize{7}{8.6}\selectfont
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{| L{2.45cm} | *{14}{C{0.73cm}|}}
+\hline
+\textbf{Chức năng} & \textbf{T01} & \textbf{T02} & \textbf{T03} & \textbf{T04} & \textbf{T05} & \textbf{T06} & \textbf{T07} & \textbf{T08} & \textbf{T09} & \textbf{T10} & \textbf{T11} & \textbf{T12} & \textbf{T13} & \textbf{T14} \\
+\hline
+F1.1.1 Login & R & & & & & & & & & & & & & \\ \hline
+F1.1.2 Users & CRU & & & & & & & & & & & & & \\ \hline
+F1.1.3 Profile & RU & & & & & & & & & & & & & \\ \hline
+F1.2.1 Courses & & CRU & R & R & & & & & & & & & & \\ \hline
+F1.2.2 Classes & R & R & CRU & R & & & & & & & & & & \\ \hline
+F1.2.3 Enroll & R & R & R & CRU & & & & & & & & & & C* \\ \hline
+F1.3.1 Lessons & & & R & & CRUD & CRUD & R & & & & & & & \\ \hline
+F1.3.2 Learn & & & R & R & R & R & CRU & & & & & & & \\ \hline
+F1.3.3 Progress & R & & R & R & R & & R & & & & & & & \\ \hline
+F1.4.1 Assign & & & R & R & & & & CRU & & & & & & C* \\ \hline
+F1.4.2 Homework & & & R & R & & & & R & CRU & & & & & \\ \hline
+F1.4.3 Exam & & & R & R & & & & R & CRU & C & & & & \\ \hline
+F1.4.4 Grading & R & & R & R & & & & R & RU & R & CRU & & & C* \\ \hline
+F1.4.5 Discuss & R & & R & R & & & & R & R & & R & CR & & C* \\ \hline
+F1.4.6 Certs & R & R & R & RU & & & & R & R & & R & & CRU & C* \\ \hline
+F1.5.1 Notifs & R & & R & R & & & & & & & & & & CRUD \\ \hline
+F1.5.2 Gradebook & R & R & R & R & & & & R & R & & R & & & \\ \hline
+F1.5.3 Skills & R & R & R & R & R & & R & R & R & & R & & & \\ \hline
+F1.5.4 Cert Rpt & & & & & & & & & & & & & R & \\ \hline
+F1.5.5 Teach KPI & R & & R & & & & & R & R & & R & R & & \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Ma trận phân quyền RBAC}\label{sec:rbac}
+
+Phân quyền được thực thi kép tại ba tầng: kiểm tra hiển thị và điều hướng tại giao diện, kiểm tra vai trò và phạm vi sở hữu tại tầng dịch vụ BLL, và khóa cứng bằng 44 chính sách Row Level Security (RLS) trên PostgreSQL. Bảng~\ref{tab:rbac} tổng hợp quyền truy cập của 3 vai trò trên toàn bộ 20 chức năng.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận phân quyền RBAC cho 3 vai trò trên 20 chức năng}\label{tab:rbac}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.06}
+\setstretch{1.04}
+\fontsize{6.9}{8.0}\selectfont
+\begin{tabular}{| L{3.15cm} | L{4.15cm} | L{4.25cm} | L{4.00cm} |}
+\hline
+\textbf{Chức năng} & \textbf{Admin (AD)} & \textbf{Giảng viên (GV)} & \textbf{Học viên (HV)} \\
+\hline
+F1.1.1 Đăng nhập & Toàn quyền (+OTP nếu bật TOTP) & Đăng nhập 1 bước (SĐT + MK) & Đăng nhập 1 bước (SĐT + MK) \\ \hline
+F1.1.2 Tài khoản & Tạo, sửa, khóa/mở, đặt lại MK & Không truy cập & Không truy cập \\ \hline
+F1.1.3 Hồ sơ cá nhân & Sửa hồ sơ, đổi MK, bật/tắt TOTP & Sửa hồ sơ, đổi MK & Sửa hồ sơ, đổi MK \\ \hline
+F1.2.1 Khóa học & Tạo, sửa, lưu trữ; xem tất cả & Xem khóa \texttt{OPEN} \& khóa đã dạy & Xem khóa \texttt{OPEN} \& khóa đã học \\ \hline
+F1.2.2 Lớp học & Tạo, sửa, đóng/mở, phân công GV & Xem lớp mình phụ trách & Xem lớp mình đã ghi danh \\ \hline
+F1.2.3 Ghi danh & Ghi danh, cập nhật trạng thái & Xem danh sách lớp phụ trách & Xem lớp mình đang/đã học \\ \hline
+F1.3.1 Biên soạn bài & Không truy cập trực tiếp & CRUD, sắp xếp bài lớp mình dạy & Không truy cập \\ \hline
+F1.3.2 Các bài học & Không truy cập & Không truy cập & Xem bài xuất bản, đánh dấu xong \\ \hline
+F1.3.3 Tiến độ lớp & Xem mọi lớp, xuất CSV & Xem lớp mình phụ trách, xuất CSV & Không truy cập \\ \hline
+F1.4.1 Giao bài/đề & Không truy cập & Tạo/sửa bài, tệp đề, kỹ năng lớp mình & Không truy cập \\ \hline
+F1.4.2 Bài tập & Không truy cập & Không truy cập & Lưu nháp, nộp bài lớp mình học \\ \hline
+F1.4.3 Phòng thi & Không truy cập & Không truy cập & Làm bài, ghi âm, ghi nhận vi phạm \\ \hline
+F1.4.4 Chấm điểm & Không truy cập & Xem, chấm \& sửa điểm lớp mình & Chỉ xem điểm/nhận xét của mình \\ \hline
+F1.4.5 Hỏi đáp 1--1 & Chỉ xem giám sát (Read-only) & Trả lời HV lớp mình (Append-only) & Hỏi/đáp bài đã chấm của mình \\ \hline
+F1.4.6 Chứng chỉ & Xét cấp, tra cứu, thu hồi & Không truy cập & Chỉ xem chứng chỉ của mình \\ \hline
+F1.5.1 Thông báo & Gửi lớp, đọc, xóa tin liên quan & Gửi lớp mình, đọc, xóa tin mình gửi/nhận & Đọc, đánh dấu đọc, xóa tin nhận \\ \hline
+F1.5.2 BC bảng điểm & Xem mọi lớp, CSV/PDF & Xem lớp mình phụ trách, CSV/PDF & Không truy cập \\ \hline
+F1.5.3 BC năng lực & Xem/so sánh mọi lớp, gửi nhắc & Lớp mình dạy, gửi nhắc lớp mình & Không truy cập \\ \hline
+F1.5.4 BC chứng chỉ & Xem, lọc kỳ, CSV/PDF & Không truy cập & Không truy cập \\ \hline
+F1.5.5 BC hiệu suất GV & Xem \texttt{frm019b/c}, CSV/PDF & Không truy cập & Không truy cập \\ \hline
+\end{tabular}
+\end{table}
+
+\newpage
+\subsection{Quy tắc nghiệp vụ}\label{sec:br}
+
+Bên cạnh ma trận phân quyền RBAC, mười quy tắc nghiệp vụ cốt lõi (\texttt{BR-01–BR-10}) được kiểm soát trực tiếp tại tầng miền, tầng dịch vụ BLL và tầng cơ sở dữ liệu thông qua Edge Function. Bảng~\ref{tab:br10} ánh xạ từng quy tắc tới hàm thực thi và loại ngoại lệ tương ứng trong mã nguồn.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục 10 quy tắc nghiệp vụ cốt lõi (\texttt{BR-01–BR-10}) và vị trí thực thi}\label{tab:br10}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.08}
+\setstretch{1.04}
+\fontsize{6.9}{8.0}\selectfont
+\begin{tabular}{| C{1.00cm} | L{6.25cm} | L{5.15cm} | L{3.15cm} |}
+\hline
+\textbf{Mã} & \textbf{Nội dung quy tắc nghiệp vụ} & \textbf{Tệp / hàm thực thi chính} & \textbf{Tầng chặn} \\ \hline
+BR-01 & Admin không được tự khóa tài khoản đang đăng nhập hoặc tự hạ vai trò. & \texttt{UserService.updateUser()}, \texttt{toggleAccountStatus()} & \texttt{BusinessRuleError} (BLL) \\ \hline
+BR-02 & Cấm mở lớp từ khóa học \texttt{ARCHIVED}; người phụ trách phải là Giảng viên đang hoạt động. & \texttt{AcademicService.createClass()}, \texttt{updateClass()} & \texttt{BusinessRuleError} (BLL) \\ \hline
+BR-03 & Cấm chuyển trạng thái ghi danh từ \texttt{COMPLETED} sang \texttt{DROPPED}. & \texttt{Enrollment.transitionStatus()} & \texttt{BusinessRuleError} (Domain) \\ \hline
+BR-04 & Bài học tạo mới mặc định bản nháp (\texttt{isPublished = false}), cấm trùng \texttt{order\_index} trong lớp và cấm xóa khi đã có tiến độ \texttt{T07}. & \texttt{LearningService.createLesson()}, \texttt{updateLesson()}, \texttt{deleteLesson()} & \texttt{BusinessRuleError} (BLL) \\ \hline
+BR-05 & Mỗi lớp học chỉ có tối đa một kỳ thi cuối kỳ (\texttt{isFinalExam = true}, chỉ áp dụng cho loại \texttt{QUIZ\_EXAM}). & \texttt{AssessmentService.\#assertSingle\-FinalExamPerClass()} & \texttt{BusinessRuleError} (BLL) \\ \hline
+BR-06 & Tổng trọng số 4 kỹ năng trong \texttt{rubric\_json} phải bằng đúng 100\%, mỗi kỹ năng trong $[0,100]$; cờ \texttt{splitBySkills} đúng kiểu boolean. & \texttt{Assessment.validateRubric()} & \texttt{ValidationError} (Domain) \\ \hline
+BR-07 & Bài nộp đã kết thúc (\texttt{SUBMITTED}, \texttt{AUTO\_SUBMITTED}, \texttt{GRADED}) bị khóa ghi đè; cấm chấm điểm bài đang \texttt{IN\_PROGRESS}. & \texttt{Submission.saveDraft()}, \texttt{submit()}, \texttt{markGraded()} & \texttt{BusinessRuleError} (Domain / BLL) \\ \hline
+BR-08 & Chỉ xét cấp chứng chỉ khi học viên hoàn thành 100\% bài xuất bản và đạt điểm kỳ thi cuối kỳ duy nhất $\geq$ \texttt{min\_score}. & \texttt{CertificateService.issueCertificate()}, \texttt{rpc\_issue\_certificate} & \texttt{BusinessRuleError} (BLL / RPC) \\ \hline
+BR-09 & Thu hồi chứng chỉ là thao tác một chiều, bắt buộc nhập lý do tối thiểu 5 ký tự và khóa sửa toàn bộ trường bản chụp \texttt{*\_snap}. & \texttt{Certificate.revoke()}, \texttt{attemptModifySnapshot()} & \texttt{ValidationError}, \texttt{BusinessRuleError}, \texttt{DataModeViolationError} \\ \hline
+BR-10 & Khi tài khoản Admin có factor TOTP \texttt{verified}, mọi truy vấn dữ liệu quản trị và Edge Function bắt buộc phiên JWT mức \texttt{aal2}. & \texttt{private.app\_is\_admin()}, \texttt{manage-users} (\texttt{hasVerifiedMfaFactor()}) & RLS / HTTP 403 \texttt{insufficient\_aal} \\ \hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,115 @@
+\newpage
+\section{Cài đặt}
+
+\subsection{Lựa chọn công nghệ}\label{sec:tech}
+
+Toàn bộ công nghệ của \textbf{LexisEdu LMS} được chọn theo tiêu chí \textbf{nhẹ, không phụ thuộc chuỗi build phức tạp, dễ tái lập trên mọi máy chấm} và hỗ trợ đủ các yêu cầu bảo mật lẫn đồng bộ thời gian thực trên môi trường web. Bảng~\ref{tab:techstack} tổng hợp từng lựa chọn và lý do kỹ thuật.
+
+\begin{table}[H]
+\centering
+\caption{Lựa chọn công nghệ và lý do kỹ thuật của LexisEdu LMS}\label{tab:techstack}
+\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{| L{3.1cm} | L{4.2cm} | L{8.0cm} |}
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ đã chọn} & \textbf{Lý do lựa chọn} \\
+\hline
+Giao diện & HTML5 + CSS tĩnh thuần (\texttt{assets/lexisedu.css}) & Nhanh, cơ bản và ổn định \\
+\hline
+Ngôn ngữ \& kiến trúc client & JavaScript ES Modules thuần (\texttt{<script type="module">}) & Nhanh, cơ bản và ổn định, nạp module trực tiếp trên trình duyệt. \\
+\hline
+Cơ sở dữ liệu \& API & Supabase PostgreSQL 17 + PostgREST & Cung cấp sẵn ràng buộc khóa ngoại, bảo mật tốt nhờ Row Level Security (RLS) theo JWT và API REST chuẩn. \\
+\hline
+Xác thực \& MFA & Supabase Auth (GoTrue) + TOTP Google Authenticator & Sinh mã QR nội bộ sẵn tiện lợi \\
+\hline
+Tác vụ đặc quyền & Supabase Edge Function (Deno / TypeScript) & Giữ \texttt{service\_role} hoàn toàn phía máy chủ cho tác vụ âunr lý tài khoản. \\
+\hline
+Tệp tin \& Realtime & Supabase Storage + WebSocket Phoenix Channels & Tách riêng bucket \texttt{materials}/\texttt{submissions} kèm URL ký tạm thời; đồng bộ trực tiếp 12/14 bảng không cần nhấn \texttt{F5}. \\
+\hline
+Trực quan hóa \& xuất & SVG nội tuyến thuần + CSV UTF-8 BOM + Print CSS & Không kéo thư viện chart nặng; tự chủ khả năng thoát XSS và hỗ trợ tiếng Việt có dấu chuẩn trên Excel lẫn PDF. \\
+\hline
+Kiểm thử tự động & Node.js Test Runner (\texttt{node --test}) & Tích hợp sẵn trong Node.js (không cần Jest/Vitest); chạy trực tiếp ES Modules thuần, cô lập tầng lõi bằng Mock/Fake trong $<$1 giây. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cấu trúc mã nguồn}\label{sec:sol}
+
+Mã nguồn được tổ chức tách bạch theo đúng kiến trúc ba lớp tại Chương 3, bảo đảm người mới đọc vào có thể định vị ngay cấu hình, trang giao diện, lớp miền, dịch vụ nghiệp vụ, kho dữ liệu và hàm biên máy chủ. Cấu trúc thư mục chính của dự án gồm:
+
+\begin{lstlisting}[caption={Cây thư mục chính của mã nguồn \texttt{web/LTHDT}}]
+web/LTHDT/
+|-- index.html                   # F1.1.1 Đang nhap (+ buoc 2 OTP Admin)
+|-- assets/lexisedu.css          # 1 tep CSS cho gon
+|-- config/app.config.js         # Cau hinh chua cac tham so dieu kien 
+|-- pages/f1.1.2 .. f1.5.5.html  # 19 man hinh chuc nang theo BFD
+|-- supabase/functions/manage-users/ # Edge Function 
+`-- src/
+    |-- appContainer.js          # Ket hop tat ca cac thanh phan
+    |-- domain/                  # loi chinh chua cac thuc the 
+    |-- bll/                     # 9 Services (Auth, User, Academic...)
+    |-- dal/                     # Interfaces, Repositories, Supabase/Realtime
+    `-- ui/                      # 20 Controllers, appShell, svgCharts
+\end{lstlisting}
+
+Tệp cấu hình \texttt{config/app.config.js} sử dụng hàm đệ quy \texttt{deepFreeze()} khóa cứng toàn bộ tham số chạy ở runtime như chế độ lưu trữ (\texttt{dataSourceMode: 'supabase'}), thời hạn phiên (\texttt{timeoutMinutes: 120}), ngưỡng vi phạm phòng thi (\texttt{defaultMaxViolations: 3}) và các tham số báo cáo (\texttt{timelyGradingDays: 5}, \texttt{paceTolerancePercent: 15}, \texttt{inactiveWarningDays: 7}). Bên cạnh đó, tệp giao diện \texttt{assets/lexisedu.css} đã biên dịch sẵn toàn bộ các lớp đang sử dụng thành một tệp tĩnh thuần duy nhất, tích hợp sẵn bản vá khả dụng (mũi tên \texttt{<select>}, vòng focus cho pill thứ học, tôn trọng \texttt{prefers-reduced-motion} và quy tắc \texttt{@media print}).
+
+\subsection{Triển khai Supabase Cloud}\label{sec:supabase}
+
+Hệ thống đã triển khai trực tuyến trên dự án Supabase \textbf{\texttt{lexisLMS SA}} (mã \texttt{hokvcdpcbkkvuqkknfjb}, vùng \texttt{ap-south-1}, PostgreSQL 17.12, trạng thái \texttt{ACTIVE\_HEALTHY}). Toàn bộ các thành phần phía đám mây được kiểm chứng trực tiếp bao gồm:
+
+\textbf{Cơ sở dữ liệu, RLS và 7 hàm RPC:} Đầy đủ 14 bảng \texttt{T01--T14} (trong đó \texttt{assessments} đã có cột nullable \texttt{attachment\_url}) được bảo vệ bởi \textbf{44 chính sách Row Level Security (RLS)}. Bảy hàm RPC \texttt{SECURITY DEFINER} thực thi nguyên tử các giao dịch nhạy cảm gồm \texttt{rpc\_enroll\_student}, \texttt{rpc\_reorder\_lessons}, \texttt{rpc\_record\_exam\_violation}, \texttt{rpc\_auto\_submit\_exam}, \texttt{rpc\_grade\_submission} (đã cập nhật ghi kèm \textit{``Điểm Overall: X.X/10''} trong thông báo \texttt{GRADED}), \texttt{rpc\_issue\_certificate} và \texttt{rpc\_revoke\_certificate}.
+
+\textbf{Edge Function \texttt{manage-users} phiên bản 2:} Chạy trên Deno Runtime với \texttt{verify\_jwt: true}, đảm nhiệm ba tác vụ đặc quyền (\texttt{create\_user}, \texttt{update\_user\_phone}, \texttt{reset\_password}) vì hệ thống sử dụng email định danh nội bộ \texttt{<SĐT>@noreply.internal} nên không dùng cơ chế gửi email khôi phục mặc định của Supabase. Phiên bản 2 bổ sung hàm \texttt{decodeJwtAal()} (giải mã UTF-8 an toàn qua \texttt{TextDecoder}) và \texttt{hasVerifiedMfaFactor()} (ưu tiên đọc \texttt{user.factors}, fallback sang \texttt{admin.mfa.listFactors()}, fail-closed trả lỗi 500 nếu không kiểm tra được), qua đó chặn toàn bộ lời gọi \texttt{aal1} của Admin bằng HTTP 403 \texttt{insufficient\_aal} khi MFA đang bật.
+
+\textbf{Storage và Realtime 12/14 bảng:} Hai bucket riêng tư \texttt{materials} và \texttt{submissions} sử dụng cơ chế tải nhị phân và ký URL tạm thời qua \texttt{storageHelper.js} (loại trừ mã script, hỗ trợ xem tệp trực tiếp trong khung bài tập/phòng thi để không làm phát sinh vi phạm rời tab). Kết nối WebSocket gốc \texttt{SupabaseRealtimeClient} (Phoenix Channels v1.0.0) đăng ký đồng bộ \textbf{12/14 bảng nghiệp vụ} (\texttt{assessment\_results}, \texttt{assessments}, \texttt{certificates}, \texttt{classes}, \texttt{courses}, \texttt{enrollments}, \texttt{lesson\_progress}, \texttt{lessons}, \texttt{materials}, \texttt{notifications}, \texttt{result\_discussions}, \texttt{submissions}), hỗ trợ xoay vòng JWT tự động, heartbeat 25 giây và tạm hoãn render khi người dùng đang gõ biểu mẫu.
+
+\textbf{Xác thực hai lớp TOTP riêng cho Admin kèm công tắc tắt/bật:} Sử dụng trực tiếp GoTrue MFA trên \texttt{auth.mfa\_factors} (không thêm bảng mới trong \texttt{public}). Khi bật, GoTrue sinh khóa Base32, chuỗi \texttt{otpauth://} và ảnh mã vuông XML/SVG bằng thư viện Go \texttt{SVGo} (\textasciitilde321 KB) không gửi khóa sang bên thứ ba. Quá trình kiểm thử live phát hiện hai lỗi thực tế và đã sửa dứt điểm: (a) SVG do \texttt{SVGo} trả về mở đầu bằng \texttt{<?xml ...><!-- Generated by SVGo -->} và thiếu thuộc tính \texttt{viewBox}, đã sửa trong \texttt{SupabaseAuthService.\#normalizeQrCodeUrl()} bằng cách cắt từ thẻ \texttt{<svg} và tự bổ sung \texttt{viewBox="0 0 219 219"} kèm khung \texttt{220$\times$220 px}; (b) \texttt{authSignOut()} mặc định của GoTrue mang \texttt{scope=global} làm thu hồi phiên ở mọi tab khác gây lỗi \texttt{session\_not\_found}, đã chuyển sang \texttt{/auth/v1/logout?scope=local} và bắt lỗi \texttt{session\_not\_found} để đưa người dùng về màn đăng nhập với thông báo tiếng Việt. Ngoài ra \texttt{changePassword()} truyền \texttt{\{ updateSession: false \}} để tránh vô tình hạ cấp phiên Admin từ \texttt{aal2} về \texttt{aal1}.
+
+
+\subsection{Bảo mật và dữ liệu mẫu}\label{sec:sec}
+
+\textbf{Cơ chế công tắc MFA ở tầng PostgreSQL:} Hàm quyền \texttt{private.app\_is\_admin()} trên \texttt{lexisLMS SA} kiểm tra điều kiện động: khi Admin không có factor \texttt{verified} (đang gạt tắt trong \texttt{F1.1.3}), tài khoản được phép đăng nhập 1 bước để thuận tiện bàn giao chấm bài; khi có factor \texttt{verified} (đang bật), mọi truy vấn bảng quản trị bắt buộc JWT mức \texttt{aal2}:
+
+\begin{lstlisting}[language=SQLx,caption={Hàm \texttt{private.app\_is\_admin()} hỗ trợ công tắc TOTP MFA riêng cho Admin}]
+create or replace function private.app_is_admin()
+returns boolean language sql stable security definer
+set search_path = public, private, auth, pg_temp as $$
+  select private.app_is_active()
+     and private.app_user_role() = 'ADMIN'
+     and (
+       not exists (
+         select 1 from auth.mfa_factors f
+         where f.user_id = auth.uid() and f.status = 'verified'
+       )
+       or coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+     );
+$$;
+\end{lstlisting}
+
+\textbf{Ngoại lệ và giao dịch ACID:} Sáu lớp lỗi kế thừa \texttt{AppError} phân tách rõ lỗi nhập liệu, lỗi phân quyền, vi phạm quy tắc nghiệp vụ, không tìm thấy và vi phạm chế độ dữ liệu; \texttt{SupabaseClient} tự động làm mới JWT hết hạn bằng \texttt{refresh\_token} (chống gọi trùng khi nhiều request đồng thời cùng gặp lỗi 401). Ở chế độ Mock, \texttt{MockUnitOfWork} lưu bản chụp toàn bộ 14 bảng và hỗ trợ giao dịch lồng nhau (\textit{Nested Savepoint}), tự động hoàn tác khi một bước hoặc Observer ném lỗi; ở chế độ Supabase, giao dịch được bọc nguyên tử trong các hàm RPC PostgreSQL.
+
+\textbf{Dữ liệu thực tế kiểm chứng:} Bảng~\ref{tab:seed} đối chiếu số bản ghi hiện có trên 14 bảng giữa bộ dữ liệu mẫu cục bộ (\texttt{mockSupabaseSeed.js}) và cơ sở dữ liệu live \texttt{lexisLMS SA}.
+
+\begin{table}[H]
+\centering
+\caption{Thống kê số bản ghi theo 14 bảng: dữ liệu mẫu Mock và live \texttt{lexisLMS SA}}\label{tab:seed}
+\scriptsize
+\begin{tabular}{| L{3.5cm} | C{1.3cm} | C{1.6cm} || L{3.7cm} | C{1.3cm} | C{1.6cm} |}
+\hline
+\textbf{Bảng} & \textbf{Mock} & \textbf{Live} & \textbf{Bảng} & \textbf{Mock} & \textbf{Live} \\
+\hline
+T01 \texttt{users} & 12 & 6 & T08 \texttt{assessments} & 7 & 10 \\ \hline
+T02 \texttt{courses} & 4 & 5 & T09 \texttt{submissions} & 7 & 11 \\ \hline
+T03 \texttt{classes} & 5 & 5 & T10 \texttt{exam\_violation\_logs} & 4 & 19 \\ \hline
+T04 \texttt{enrollments} & 9 & 7 & T11 \texttt{assessment\_results} & 6 & 6 \\ \hline
+T05 \texttt{lessons} & 7 & 6 & T12 \texttt{result\_discussions} & 5 & 6 \\ \hline
+T06 \texttt{materials} & 6 & 6 & T13 \texttt{certificates} & 2 & 3 \\ \hline
+T07 \texttt{lesson\_progress} & 7 & 8 & T14 \texttt{notifications} & 6 & 27 \\ \hline
+\multicolumn{4}{|r|}{\textbf{Tổng số bản ghi / 14 bảng}} & \textbf{87} & \textbf{125} \\
+\hline
+\end{tabular}
+\end{table}
+
+Trên dữ liệu live \texttt{lexisLMS SA} tại ngày 29/12/2026, một số mốc kiểm chứng tính tay tiêu biểu cho phép đối chiếu trực tiếp với báo cáo: học viên \textit{Lê Hoàng Nam} (\texttt{0987654001}) đã được cấp \texttt{LEX-2026-FD11-001} (lớp \texttt{IELTS-FD-K11}, Overall 5,8, hiệu lực), đang học \texttt{IELTS-65-K12} (4/4 bài, Reading 6,0 $<$ chuẩn 6,5) và \texttt{BIZ-B2-K05} (0/1 bài, cuối kỳ đã chấm 7,3 $\geq$ 7,0, Writing 6,5 $<$ 7,0).
+
+\textbf{Bảo mật dữ liệu mẫu:} Trên môi trường trực tuyến Supabase, mật khẩu được băm bằng thuật toán bảo mật của GoTrue ở phía máy chủ và không lưu trong bảng \texttt{public.users}. Ở chế độ dữ liệu mẫu cục bộ (\texttt{mock}), tệp \texttt{PasswordHasher.js} dùng hàm băm đồng bộ đơn giản phục vụ chạy thử không cần máy chủ. Khóa công khai \texttt{anonKey} (\texttt{sb\_publishable\_...}) trong \texttt{config/app.config.js} là khóa phía client được bảo vệ bằng 44 chính sách RLS; khóa bí mật \texttt{service\_role} chỉ tồn tại trong biến môi trường của Edge Function \texttt{manage-users}.

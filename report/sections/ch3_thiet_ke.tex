@@ -1,0 +1,371 @@
+\section{Thiết kế}
+
+\subsection{Kiến trúc phân tầng}\label{sec:arch}
+
+Hệ thống \textbf{LexisEdu LMS} áp dụng kiến trúc phân tầng ba lớp kết hợp tầng miền nghiệp vụ độc lập và một điểm kết hợp duy nhất tại \texttt{src/appContainer.js}. Nguyên tắc bất biến của kiến trúc là \textbf{chiều phụ thuộc chỉ hướng vào trong}: lớp giao diện (\texttt{src/ui/}) gọi dịch vụ nghiệp vụ (\texttt{src/bll/}); lớp \texttt{src/bll/} và lớp truy cập dữ liệu (\texttt{src/dal/}) cùng phụ thuộc vào các thực thể, hợp đồng và lỗi của \texttt{src/domain/}; ngược lại \texttt{src/domain/} hoàn toàn thuần JavaScript, \textbf{không} chứa bất kỳ lệnh \texttt{import} nào tới DOM (\texttt{document}, \texttt{window}), \texttt{localStorage} hay API Supabase. Hình~\ref{fig:arch} minh họa sơ đồ phân tầng.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  layer/.style={draw=black,fill=white,line width=0.8pt,minimum width=15.6cm,minimum height=1.35cm},
+  subbox/.style={draw=black,fill=white,line width=0.45pt,align=center,font=\scriptsize,minimum height=0.6cm,inner sep=3.5pt},
+  arr/.style={-{Stealth[length=2.4mm]},draw=black,line width=0.7pt}
+]
+  \node[layer] (UI) at (0,3.8) {};
+  \node[font=\footnotesize\bfseries,anchor=north west] at ([xshift=8pt,yshift=-3pt]UI.north west) {1. Tầng giao diện (\texttt{pages/}, \texttt{src/ui/}, \texttt{assets/lexisedu.css})};
+  \node[subbox,text width=4.6cm] at (-4.9,3.55) {20 trang HTML + 20 Controllers};
+  \node[subbox,text width=4.6cm] at (0,3.55) {\texttt{appShell.js}, \texttt{svgCharts.js}, \texttt{toast.js}};
+  \node[subbox,text width=4.6cm] at (4.9,3.55) {\texttt{storageHelper.js}, \texttt{audioRecorder.js}};
+
+  \node[layer] (BLL) at (0,2.0) {};
+  \node[font=\footnotesize\bfseries,anchor=north west] at ([xshift=8pt,yshift=-3pt]BLL.north west) {2. Tầng nghiệp vụ (\texttt{src/bll/})};
+  \node[subbox,text width=4.6cm] at (-4.9,1.75) {\texttt{Auth/SupabaseAuth}, \texttt{UserService}};
+  \node[subbox,text width=4.6cm] at (0,1.75) {\texttt{Academic}, \texttt{Learning}, \texttt{Assessment}};
+  \node[subbox,text width=4.6cm] at (4.9,1.75) {\texttt{Certificate}, \texttt{Notification}, \texttt{Report}};
+
+  \node[layer] (DOM) at (0,0.2) {};
+  \node[font=\footnotesize\bfseries,anchor=north west] at ([xshift=8pt,yshift=-3pt]DOM.north west) {3. Tầng chức năng lõi \& design pattern (\texttt{src/domain/}) --- Thuần JS, 0 phụ thuộc ngoài};
+  \node[subbox,text width=4.6cm] at (-4.9,-0.05) {17 Entities, 10 Enums, 6 Errors};
+  \node[subbox,text width=4.6cm] at (0,-0.05) {\texttt{IDataStoreAdapter} (2 Adapters)};
+  \node[subbox,text width=4.6cm] at (4.9,-0.05) {\texttt{LmsEventBus} + 2 Observers};
+
+  \node[layer] (DAL) at (0,-1.6) {};
+  \node[font=\footnotesize\bfseries,anchor=north west] at ([xshift=8pt,yshift=-3pt]DAL.north west) {4. Tầng Truy cập Dữ liệu (\texttt{src/dal/}) --- Đảo ngược phụ thuộc qua Interfaces};
+  \node[subbox,text width=4.6cm] at (-4.9,-1.85) {5 Interfaces + \texttt{Cru/Crud/AppendOnly}};
+  \node[subbox,text width=4.6cm] at (0,-1.85) {\texttt{MockDataStore} \& \texttt{MockUnitOfWork}};
+  \node[subbox,text width=4.6cm] at (4.9,-1.85) {\texttt{SupabaseClient}, \texttt{Realtime}, \texttt{RPC}};
+
+  \draw[arr] (UI.south) -- (BLL.north);
+  \draw[arr] (BLL.south) -- (DOM.north);
+  \draw[arr] (DAL.north) -- (DOM.south);
+  \draw[arr,dashed] (UI.west) -- ++(-0.55,0) |- node[pos=0.72,below,font=\scriptsize]{Kết hợp qua \texttt{createAppContainer()} (\textit{Constructor Injection})} ($(DAL.south west)+(2.2,-0.38)$) -- ($(DAL.south west)+(2.2,0)$);
+\end{tikzpicture}}%
+\caption{Kiến trúc phân tầng và chiều phụ thuộc của LexisEdu LMS}\label{fig:arch}
+\end{figure}
+
+Nhờ cô lập hoàn toàn chế độ dữ liệu tại \texttt{createAppContainer(options)}, hệ thống chuyển đổi liền mạch giữa hai môi trường \texttt{dataSourceMode = 'mock'} (dùng \texttt{MockDataStore} + \texttt{MockUnitOfWork} phục vụ chạy thử độc lập) và \texttt{dataSourceMode = 'supabase'} (dùng \texttt{SupabaseClient} + \texttt{SupabaseRpcMapper} + \texttt{SupabaseAuthService}) mà không phải sửa một dòng mã nào trong các dịch vụ nghiệp vụ hay thực thể miền.
+
+\subsection{Thiết kế hướng đối tượng}\label{sec:oop}
+
+Thư mục \texttt{src/} có tổng cộng \textbf{55 lớp xuất khẩu} (\texttt{export class}), phân bổ gồm 17 lớp thực thể miền, 9 lớp dịch vụ BLL, 6 lớp ngoại lệ (\texttt{AppError}, \texttt{ValidationError}, \texttt{AuthorizationError}, \texttt{BusinessRuleError}, \texttt{NotFoundError}, \texttt{DataModeViolationError}), 5 giao diện kho dữ liệu DAL, 9 lớp triển khai DAL/RPC, 3 lớp mẫu \textit{Adapter}, 5 lớp mẫu \textit{Observer} và 1 lớp thu âm trình duyệt (\texttt{BrowserAudioRecorder}).
+
+Thiết kế tận dụng triệt để các tính chất hướng đối tượng của JavaScript. Tính \textbf{đóng gói} được bảo đảm bằng trường riêng tư ES2022 (\texttt{\#field}) ở toàn bộ dịch vụ, thực thể, kho dữ liệu và \texttt{Object.freeze()} cho các hằng liệt kê, cấu hình (\texttt{APP\_CONFIG}) lẫn bản chụp điểm trong \texttt{Certificate}. Tính \textbf{kế thừa và đa hình (LSP)} thể hiện rõ qua cây lớp \texttt{BaseUser}: lớp cơ sở chặn khởi tạo trực tiếp (\texttt{new.target === BaseUser}) và ủy thác hành vi điều hướng mặc định \texttt{getDefaultLandingRoute()} cùng quyền hạn cho ba lớp con \texttt{AdminUser}, \texttt{TeacherUser} và \texttt{StudentUser}; mọi nơi trong tầng dịch vụ chỉ làm việc trên giao diện \texttt{BaseUser} mà không rẽ nhánh cứng theo chuỗi vai trò. Hình~\ref{fig:uml} trình bày sơ đồ lớp cốt lõi.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  cls/.style={draw=black,fill=white,line width=0.6pt,font=\fontsize{6.8}{8.2}\selectfont,align=left,inner sep=4pt},
+  inh/.style={-{Triangle[open,length=2.6mm,width=2.2mm]},draw=black,line width=0.6pt},
+  assoc/.style={-{Stealth[length=2mm]},draw=black,line width=0.5pt}
+]
+  \node[cls,text width=4.5cm] (BU) at (0,0) {
+    \centering\textbf{\textit{BaseUser}} \textit{(abstract)}\par\hrule\vspace{1.5pt}
+    \raggedright \#id, \#phone, \#email, \#role, \#status\par\hrule\vspace{1.5pt}
+    +assertActive()\par
+    +getDefaultLandingRoute() \textit{(abstract)}\par
+    +buildAuthEmailFromPhone()
+  };
+
+  \node[cls,text width=3.15cm] (AD) at (-4.0,-2.65) {
+    \centering\textbf{AdminUser}\par\hrule\vspace{1.5pt}
+    \raggedright +getDefaultLandingRoute()\par
+    $\rightarrow$ \texttt{f1.2.1-courses.html}
+  };
+  \node[cls,text width=3.15cm] (TC) at (0,-2.65) {
+    \centering\textbf{TeacherUser}\par\hrule\vspace{1.5pt}
+    \raggedright +getDefaultLandingRoute()\par
+    $\rightarrow$ \texttt{f1.2.2-classes.html}
+  };
+  \node[cls,text width=3.35cm] (ST) at (4.1,-2.65) {
+    \centering\textbf{StudentUser}\par\hrule\vspace{1.5pt}
+    \raggedright +getDefaultLandingRoute()\par
+    $\rightarrow$ \texttt{f1.2.3-enrollments.html}
+  };
+
+  \node[cls,text width=4.1cm] (CR) at (8.7,0) {
+    \centering\textbf{Course}\par\hrule\vspace{1.5pt}
+    \raggedright \#code, \#minScore (0..10), \#status\par\hrule\vspace{1.5pt}
+    +archive() / update()\par
+    +assertNotArchived()
+  };
+  \node[cls,text width=4.1cm] (CL) at (8.7,-2.65) {
+    \centering\textbf{LmsClass}\par\hrule\vspace{1.5pt}
+    \raggedright \#courseId, \#teacherId, \#schedule\par\hrule\vspace{1.5pt}
+    +validateDates() / close()
+  };
+  \node[cls,text width=4.0cm] (SB) at (-3.6,-5.1) {
+    \centering\textbf{Submission}\par\hrule\vspace{1.5pt}
+    \raggedright \#status, \#content, \#fileUrl\par\hrule\vspace{1.5pt}
+    +submit() / autoSubmit() / grade()\par
+    (khóa ghi đè khi đã kết thúc)
+  };
+  \node[cls,text width=4.2cm] (AR) at (2.2,-5.1) {
+    \centering\textbf{AssessmentResult}\par\hrule\vspace{1.5pt}
+    \raggedright \#L/S/R/W, \#revisionCount\par\hrule\vspace{1.5pt}
+    +getAverageScore() / revise()
+  };
+  \node[cls,text width=4.2cm] (CT) at (8.7,-5.1) {
+    \centering\textbf{Certificate}\par\hrule\vspace{1.5pt}
+    \raggedright \#certCode, \#*\_snap (frozen)\par\hrule\vspace{1.5pt}
+    +revoke(reason) (1 chiều, $\geq$5 kt)
+  };
+
+  \coordinate (bus) at (0,-1.45);
+  \draw[line width=0.6pt] (BU.south) -- (bus);
+  \draw[line width=0.6pt] (AD.north |- bus) -- (ST.north |- bus);
+  \draw[inh] (AD.north |- bus) -- (AD.north);
+  \draw[inh] (TC.north |- bus) -- (TC.north);
+  \draw[inh] (ST.north |- bus) -- (ST.north);
+
+  \draw[assoc] (CL.north) -- node[right,font=\tiny]{courseId} (CR.south);
+  \draw[assoc] (TC.south) -- ++(0,-0.45) -| ($(CL.south west)+(0.4,0)$) node[pos=0.25,below,font=\tiny]{teaches};
+  \draw[assoc] (AR.west) -- node[above,font=\tiny]{1:0..1} (SB.east);
+  \draw[assoc] (CT.west) -- node[above,font=\tiny]{snap} (AR.east);
+\end{tikzpicture}}%
+\caption{Sơ đồ lớp UML cốt lõi: kế thừa \texttt{BaseUser} và các thực thể có bất biến miền}\label{fig:uml}
+\end{figure}
+
+Nguyên lý \textbf{SOLID}: \textbf{SRP} được áp dụng bằng cách tách riêng mỗi dịch vụ một trách nhiệm (\texttt{UserService}, \texttt{AcademicService}, \texttt{LearningService}, \texttt{AssessmentService}, \texttt{CertificateService}, \texttt{NotificationService}, \texttt{ReportService}); \textbf{OCP} mở rộng thêm định dạng dữ liệu hoặc bộ lắng nghe sự kiện mới thông qua cài đặt \texttt{IDataStoreAdapter} và \texttt{INotificationObserver} mà không sửa mã lõi; \textbf{LSP} bảo đảm mọi lớp con của \texttt{BaseUser} thay thế được lớp cha; \textbf{ISP} chia nhỏ hợp đồng kho dữ liệu thành 4 giao diện chuyên biệt (\texttt{IReadRepository}, \texttt{ICruRepository}, \texttt{IAppendOnlyRepository}, \texttt{ICrudRepository}) đúng quyền ghi xóa của từng bảng; và \textbf{DIP} đưa toàn bộ phụ thuộc qua \textit{Constructor Injection} tại \texttt{appContainer.js}.
+
+\subsection{Thiết kế cơ sở dữ liệu}\label{sec:db3nf}
+
+Cơ sở dữ liệu triển khai trên PostgreSQL 17 (Supabase) gồm đúng \textbf{14 bảng chuẩn 3NF} với không có phụ thuộc bắc cầu. Bảng~\ref{tab:schema14} liệt kê cấu trúc cột thực tế được truy vấn trực tiếp từ \texttt{information\_schema.columns} ngày 29/12/2026.
+
+\begin{table}[H]
+\centering
+\caption{Lược đồ 14 bảng chuẩn 3NF thực tế trên \texttt{lexisLMS SA} và chế độ repository}\label{tab:schema14}
+\scriptsize
+\begin{tabular}{| C{0.7cm} | L{2.8cm} | C{1.0cm} | C{1.0cm} | L{8.9cm} |}
+\hline
+\textbf{Mã} & \textbf{Tên bảng} & \textbf{Cột} & \textbf{Chế độ} & \textbf{Các cột chính (trích từ PostgreSQL)} \\
+\hline
+T01 & \texttt{users} & 9 & CRU & \texttt{id, auth\_uid, email, full\_name, role, phone, avatar\_url, status, created\_at} \\ \hline
+T02 & \texttt{courses} & 8 & CRU & \texttt{id, code, name, output\_standard, min\_score, description, status, created\_at} \\ \hline
+T03 & \texttt{classes} & 10 & CRU & \texttt{id, course\_id, teacher\_id, class\_code, class\_name, start\_date, end\_date, schedule, status, created\_at} \\ \hline
+T04 & \texttt{enrollments} & 7 & CRU & \texttt{id, class\_id, student\_id, enrolled\_at, status, completed\_at, updated\_at} \\ \hline
+T05 & \texttt{lessons} & 9 & CRUD & \texttt{id, class\_id, created\_by, title, description, order\_index, is\_published, created\_at, updated\_at} \\ \hline
+T06 & \texttt{materials} & 9 & CRUD & \texttt{id, lesson\_id, created\_by, title, file\_type, file\_url, file\_size, created\_at, updated\_at} \\ \hline
+T07 & \texttt{lesson\_progress} & 7 & CRU & \texttt{id, enrollment\_id, lesson\_id, is\_completed, completed\_at, last\_accessed\_at, updated\_at} \\ \hline
+T08 & \texttt{assessments} & 14 & CRUD* & \texttt{id, class\_id, created\_by, title, description, type, rubric\_json, duration\_min, due\_at, is\_proctored, is\_final\_exam, max\_violations, created\_at, attachment\_url} \\ \hline
+T09 & \texttt{submissions} & 8 & CRU & \texttt{id, assessment\_id, enrollment\_id, content, file\_url, started\_at, submitted\_at, status} \\ \hline
+T10 & \texttt{exam\_violation\_logs} & 5 & CR & \texttt{id, submission\_id, violation\_type, detail, occurred\_at} \\ \hline
+T11 & \texttt{assessment\_results} & 11 & CRU & \texttt{id, submission\_id, graded\_by, listening/speaking/reading/writing\_score, feedback, revision\_count, graded\_at, updated\_at} \\ \hline
+T12 & \texttt{result\_discussions} & 5 & CR & \texttt{id, result\_id, sender\_id, content, created\_at} \\ \hline
+T13 & \texttt{certificates} & 10 & CRU & \texttt{id, enrollment\_id, cert\_code, student\_name\_snap, course\_name\_snap, scores\_snap, issued\_at, status, revoke\_reason, revoked\_at} \\ \hline
+T14 & \texttt{notifications} & 10 & CRUD & \texttt{id, sender\_id, recipient\_id, class\_id, title, content, type, is\_read, read\_at, created\_at} \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Design pattern adapter}\label{sec:adapter}
+
+Design pattern \textbf{Adapter} giúp tương thích giữa định dạng dữ liệu bên ngoài (JSON \texttt{snake\_case} từ Supabase PostgREST hoặc dữ liệu \texttt{camelCase} từ DTO/tệp nhập liệu) và mô hình thực thể trong domainchuẩn của hệ thống. Thay vì để các dịch vụ nghiệp vụ tự rẽ nhánh theo tên cột kiểu \texttt{row.output\_standard ?? row.outputStandard}, tầng miền định nghĩa giao diện đích \texttt{IDataStoreAdapter} cùng hai lớp chuyển đổi cụ thể là \texttt{SupabaseJsonAdapter} và \texttt{CamelCaseDtoAdapter}. Hình~\ref{fig:adapter} trình bày cấu trúc lớp của mẫu.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cls/.style={draw=black,fill=white,line width=0.6pt,font=\fontsize{6.8}{8}\selectfont,align=left,inner sep=3.5pt},
+  inh/.style={-{Triangle[open,length=2.4mm,width=2mm]},draw=black,dashed,line width=0.55pt},
+  arr/.style={-{Stealth[length=2mm]},draw=black,line width=0.55pt}
+]
+  \node[cls,text width=3.2cm] (Repo) at (0,0) {
+    \centering\textbf{Repository / Client}\par\hrule\vspace{1.5pt}
+    \raggedright \#adapter: IDataStoreAdapter\par
+    +findAll() / insert()
+  };
+  \node[cls,text width=4.1cm] (Iface) at (5.0,0) {
+    \centering\textbf{\textit{IDataStoreAdapter}} \textit{(Target)}\par\hrule\vspace{1.5pt}
+    \raggedright +adaptRowToDomain(table, raw)\par
+    +adaptEntityToRaw(table, entity)\par
+    +adaptManyToDomain(table, rows)
+  };
+  \node[cls,text width=4.0cm] (SbA) at (2.8,-2.1) {
+    \centering\textbf{SupabaseJsonAdapter}\par\hrule\vspace{1.5pt}
+    \raggedright Dịch \texttt{snake\_case} $\leftrightarrow$ Entity\par
+    (bỏ \texttt{password\_hash}, kiểm tra UUID)
+  };
+  \node[cls,text width=4.0cm] (CcA) at (7.4,-2.1) {
+    \centering\textbf{CamelCaseDtoAdapter}\par\hrule\vspace{1.5pt}
+    \raggedright Dịch \texttt{camelCase} $\leftrightarrow$ Entity\par
+    (phục vụ DTO / kiểm thử đa nguồn)
+  };
+  \draw[arr] (Repo.east) -- (Iface.west);
+  \draw[inh] (SbA.north) -- ++(0,0.4) -| (Iface.south);
+  \draw[inh] (CcA.north) -- ++(0,0.4) -| (Iface.south);
+\end{tikzpicture}
+\caption{Cấu trúc GoF Adapter trong \texttt{src/domain/patterns/adapter/}}\label{fig:adapter}
+\end{figure}
+
+\begin{lstlisting}[language=JavaScript,caption={Trích đoạn hợp đồng \texttt{IDataStoreAdapter} và ánh xạ \texttt{SupabaseJsonAdapter}}]
+export class IDataStoreAdapter {
+  adaptRowToDomain(_tableName, _rawRow) { throw new AppError('NOT_IMPLEMENTED'); }
+  adaptEntityToRaw(_tableName, _entity) { throw new AppError('NOT_IMPLEMENTED'); }
+  adaptManyToDomain(tableName, rawRows = []) {
+    return rawRows.map((row) => this.adaptRowToDomain(tableName, row));
+  }
+}
+// Trong SupabaseJsonAdapter:
+case 'courses':
+  return new Course({ id: raw.id, code: raw.code, name: raw.name,
+    outputStandard: raw.output_standard, minScore: raw.min_score, status: raw.status });
+\end{lstlisting}
+
+\textbf{Đánh đổi thiết kế:} Ưu điểm lớn là thêm cột mới (như \texttt{attachment\_url} trên \texttt{assessments} hay cờ \texttt{splitBySkills} trong \texttt{rubric\_json}) hoặc đổi định dạng nguồn lưu trữ chỉ cần sửa một nơi duy nhất tại tầng Adapter. Nhược điểm là phải duy trì ánh xạ song song trên cả hai adapter mỗi khi thêm trường dữ liệu mới và phát sinh thêm chi phí cấp phát đối tượng Entity cho mỗi dòng kết quả truy vấn.
+
+\subsection{Design pattern observer}\label{sec:observer}
+
+Mẫu thiết kế \textbf{Observer} (nhóm Behavioral) tách rời các nghiệp vụ lõi (\texttt{AcademicService}, \texttt{AssessmentService}, \texttt{CertificateService}) khỏi các tác vụ phụ như sinh thông báo \texttt{C*} vào bảng \texttt{T14 notifications} và cập nhật giao diện chuông thông báo theo thời gian thực. Trung tâm phát sự kiện là \texttt{LmsEventBus} kế thừa \texttt{ILmsEventSubject}; hai bộ lắng nghe cụ thể là \texttt{NotificationObserver} (ghi bản ghi thông báo cho 6 loại sự kiện: \texttt{ENROLLMENT\_CREATED}, \texttt{ASSESSMENT\_PUBLISHED}, \texttt{RESULT\_GRADED}, \texttt{DISCUSSION\_REPLIED}, \texttt{CERTIFICATE\_ISSUED}, \texttt{CERTIFICATE\_REVOKED}) và \texttt{UiSyncObserver} (đồng bộ thanh tiêu đề và danh sách đang mở).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  cls/.style={draw=black,fill=white,line width=0.6pt,font=\fontsize{6.8}{8}\selectfont,align=left,inner sep=3.5pt},
+  inh/.style={-{Triangle[open,length=2.4mm,width=2mm]},draw=black,dashed,line width=0.55pt},
+  arr/.style={-{Stealth[length=2mm]},draw=black,line width=0.55pt}
+]
+  \node[cls,text width=4.0cm] (Bus) at (0,0) {
+    \centering\textbf{LmsEventBus} \textit{(Subject)}\par\hrule\vspace{1.5pt}
+    \raggedright \#observers: Set\par
+    +attach(obs) / detach(obs)\par
+    +async notify(event)
+  };
+  \node[cls,text width=3.9cm] (IObs) at (5.4,0) {
+    \centering\textbf{\textit{INotificationObserver}}\par\hrule\vspace{1.5pt}
+    \raggedright +update(event)
+  };
+  \node[cls,text width=4.1cm] (NObs) at (3.2,-2.15) {
+    \centering\textbf{NotificationObserver}\par\hrule\vspace{1.5pt}
+    \raggedright Sinh bản ghi \texttt{C*} vào \texttt{T14}\par
+    (bỏ qua nếu \texttt{persistedByRpc})
+  };
+  \node[cls,text width=4.0cm] (UObs) at (7.8,-2.15) {
+    \centering\textbf{UiSyncObserver}\par\hrule\vspace{1.5pt}
+    \raggedright Cập nhật badge chuông \& view\par
+    (tự \texttt{detach()} khi rời trang)
+  };
+  \draw[arr] (Bus.east) -- node[above,font=\tiny]{1..*} (IObs.west);
+  \draw[inh] (NObs.north) -- ++(0,0.4) -| (IObs.south);
+  \draw[inh] (UObs.north) -- ++(0,0.4) -| (IObs.south);
+\end{tikzpicture}
+\caption{Cấu trúc GoF Observer trong \texttt{src/domain/patterns/observer/}}\label{fig:observer}
+\end{figure}
+
+\begin{lstlisting}[language=JavaScript,caption={Cơ chế \texttt{notify()} tuần tự bất đồng bộ trong \texttt{LmsEventBus.js}}]
+async notify(event) {
+  const errors = [];
+  for (const observer of [...this.#observers]) {
+    try { await observer.update(event); }
+    catch (err) { errors.push(err); }
+  }
+  if (errors.length === 1) throw errors[0];
+  if (errors.length > 1) throw new AggregateError(errors, 'Observer (*@lỗi@*)');
+}
+\end{lstlisting}
+
+\textbf{Đánh đổi thiết kế:} Việc gọi tuần tự bất đồng bộ giúp lỗi từ observer dễ dàng lan ngược ra \texttt{UnitOfWork} để hoàn tác giao dịch, nhưng đổi lại làm tăng độ trễ nếu có nhiều observer nặng. Ngoài ra, trên chế độ Supabase, các hàm RPC giao dịch đã tự chèn thông báo \texttt{T14} phía PostgreSQL nên sự kiện phải gắn cờ \texttt{persistedByRpc: true} để \texttt{NotificationObserver} không ghi trùng bản ghi; đồng thời \texttt{UiSyncObserver} bắt buộc phải gọi \texttt{detach()} khi rời trang để tránh rò rỉ bộ nhớ.
+
+\subsection{Thiết kế giao diện}\label{sec:ui}
+
+Giao diện web gồm 20 trang HTML vận hành chung qua thanh điều hướng trên cùng. Sáu màn hình nghiệp vụ chính (\texttt{F1.2.1}, \texttt{F1.2.2}, \texttt{F1.3.1}, \texttt{F1.4.1}, \texttt{F1.4.4}, \texttt{F1.4.5}) áp dụng thống nhất bố cục \textbf{Master--Detail} hai cột (danh sách lọc trái, chi tiết/biểu mẫu phải).
+
+Hai chuẩn tương tác xuyên suốt các biểu mẫu của hệ thống gồm: (1) \textbf{ba chế độ Xem / Sửa / Tạo mới}, mặc định khóa ô nhập khi xem và chỉ mở khi bấm \textit{Sửa} để tránh thao tác nhầm; và (2) \textbf{cảnh báo lỗi inline ngay dưới ô nhập} (\texttt{setFieldError()} / \texttt{clearFieldErrors()} gắn \texttt{aria-describedby}, \texttt{role="alert"}, viền đỏ và tự \texttt{focus()}) đồng bộ trên 12 màn hình nhập liệu và 2 báo cáo lọc ngày.
+
+
+\newpage
+\subsection{Sơ đồ hành vi}\label{sec:behavior}
+
+Để đối chiếu luồng xử lý động với mã nguồn thực tế, mục này trình bày hai nhóm sơ đồ hành vi cốt lõi: \textbf{sơ đồ trạng thái} (\textit{State Machine}) bảo vệ bất biến vòng đời của \texttt{Submission} (\texttt{T09}) và \texttt{Certificate} (\texttt{T13}), cùng \textbf{sơ đồ tuần tự} (\textit{Sequence Diagram}) cho giao dịch ghi danh đa bảng \texttt{AcademicService.enrollStudent()} có hoàn tác khi Observer ném lỗi.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={draw=black,fill=white,rounded corners=3pt,line width=0.7pt,font=\fontsize{7}{8.4}\selectfont\bfseries,minimum width=2.55cm,minimum height=0.72cm,align=center},
+  init/.style={circle,fill=black,inner sep=2.2pt},
+  arr/.style={-{Stealth[length=2.2mm]},draw=black,line width=0.6pt},
+  lbl/.style={font=\fontsize{5.9}{7}\selectfont,fill=white,inner sep=1.2pt,align=center},
+  grp/.style={draw=black,dashed,line width=0.5pt,inner sep=8pt}
+]
+  % Left: Submission State Machine (src/domain/entities/Assessment.js)
+  \node[font=\footnotesize\bfseries] at (3.6,2.15) {Vòng đời \texttt{Submission} (\texttt{Assessment.js})};
+  \node[init] (s0) at (0,0.4) {};
+  \node[st] (ip) at (2.05,0.4) {IN\_PROGRESS};
+  \node[st] (sub) at (6.05,1.25) {SUBMITTED};
+  \node[st] (asub) at (6.05,-0.45) {AUTO\_SUBMITTED};
+  \node[st] (grd) at (9.65,0.4) {GRADED};
+
+  \draw[arr] (s0) -- (ip);
+  \draw[arr] (ip.north) .. controls +(0,0.85) and +(0.9,0.85) .. node[above,lbl]{\texttt{saveDraft()}} ([xshift=0.35cm]ip.north);
+  \draw[arr] (ip.north east) -- node[above,sloped,lbl]{\texttt{submit()} (có nội dung/tệp)} (sub.west);
+  \draw[arr] (ip.south east) -- node[below,sloped,lbl,yshift=-1pt]{\texttt{submit(autoSubmit=true)}} (asub.west);
+  \draw[arr] (sub.east) -- node[above,sloped,lbl]{\texttt{markGraded()}} (grd.north west);
+  \draw[arr] (asub.east) -- node[below,sloped,lbl,yshift=-1pt]{\texttt{markGraded()}} (grd.south west);
+  \node[font=\fontsize{5.8}{7}\selectfont,align=center,text width=9.6cm] at (4.9,-1.35)
+    {Rào chắn: \texttt{saveDraft()}/\texttt{submit()} ném \texttt{BusinessRuleError} khi khác \texttt{IN\_PROGRESS}; \texttt{markGraded()} ném lỗi nếu còn \texttt{IN\_PROGRESS}.};
+
+  % Divider
+  \draw[dashed,line width=0.5pt] (11.35,2.3) -- (11.35,-1.65);
+
+  % Right: Certificate State Machine (src/domain/entities/Certificate.js)
+  \node[font=\footnotesize\bfseries] at (13.9,2.15) {Vòng đời \texttt{Certificate} (\texttt{Certificate.js})};
+  \node[init] (c0) at (12.15,1.2) {};
+  \node[st] (iss) at (14.1,1.2) {ISSUED};
+  \node[st] (rev) at (14.1,-0.55) {REVOKED};
+
+  \draw[arr] (c0) -- (iss);
+  \draw[arr] (iss.south) -- node[right,lbl,xshift=2pt]{\texttt{revoke(reason)}\\($\geq$5 kt, 1 chiều)} (rev.north);
+  \node[font=\fontsize{5.8}{7}\selectfont,align=center,text width=4.4cm] at (14.05,-1.35)
+    {\texttt{*\_snap} đóng băng (\texttt{Object.freeze}); gọi \texttt{attemptModifySnapshot()} ném \texttt{DataModeViolationError}.};
+\end{tikzpicture}}%
+\caption{Sơ đồ trạng thái của \texttt{Submission} (\texttt{T09}) và \texttt{Certificate} (\texttt{T13}) đối chiếu mã nguồn}\label{fig:state_machine}
+\end{figure}
+
+Hình~\ref{fig:state_machine} ánh xạ trực tiếp 1--1 với các hàm bảo vệ trạng thái trong hai tệp thực thể miền \texttt{Assessment.js} và \texttt{Certificate.js} (thư mục \texttt{src/domain/entities/}). Mọi thao tác ghi đè bài đã nộp, chấm điểm bài chưa nộp, sửa bản chụp điểm chứng chỉ hoặc thu hồi lặp lại đều bị chặn ngay trước khi chạm tầng kho dữ liệu.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  actor/.style={draw=black,fill=white,line width=0.7pt,font=\fontsize{6.8}{8}\selectfont\bfseries,align=center,minimum width=2.65cm,minimum height=0.82cm,inner sep=3pt},
+  life/.style={dashed,draw=black,line width=0.5pt},
+  msg/.style={-{Stealth[length=2.1mm]},draw=black,line width=0.6pt},
+  ret/.style={-{Stealth[length=2.1mm]},draw=black,dashed,line width=0.55pt},
+  mlbl/.style={font=\fontsize{6.0}{7.1}\selectfont,fill=white,inner sep=1.2pt}
+]
+  \node[actor] (A) at (0,0) {Admin / UI\\(\texttt{enrollmentsCtrl})};
+  \node[actor] (S) at (3.6,0) {\texttt{AcademicService}\\(\texttt{src/bll/})};
+  \node[actor] (U) at (7.3,0) {\texttt{MockUnitOfWork}\\(Snapshot 14 bảng)};
+  \node[actor] (R) at (11.0,0) {\texttt{EnrollmentRepo}\\(\texttt{T04})};
+  \node[actor] (E) at (14.8,0) {\texttt{LmsEventBus} +\\Observer (\texttt{T14})};
+
+  \foreach \x in {0,3.6,7.3,11.0,14.8} {
+    \draw[life] (\x,-0.41) -- (\x,-8.25);
+  }
+
+  % Messages
+  \draw[msg] (0,-1.0) -- node[above,mlbl]{\texttt{1. enrollStudent(actor, \{classId, studentId\})}} (3.6,-1.0);
+  \draw[msg] (3.6,-1.55) -- ++(0.95,0) |- node[pos=0.25,right,mlbl,align=left]{\texttt{2. \#assertAdmin()}, lớp $\neq$ \texttt{CLOSED},\\HV \texttt{ACTIVE}, chưa trùng ghi danh} (3.6,-2.15);
+  \draw[msg] (3.6,-2.65) -- node[above,mlbl]{\texttt{3. runInTransaction(fn)} (lưu bản chụp)} (7.3,-2.65);
+  \draw[msg] (3.6,-3.3) -- node[above,mlbl]{\texttt{4. insert(enrollment STUDYING)}} (11.0,-3.3);
+  \draw[ret] (11.0,-3.8) -- node[above,mlbl]{\texttt{saved}} (3.6,-3.8);
+  \draw[msg] (3.6,-4.4) -- node[above,mlbl]{\texttt{5. notify(ENROLLMENT\_CREATED)} $\rightarrow$ ghi \texttt{T14}} (14.8,-4.4);
+
+  % alt frame
+  \draw[black,line width=0.65pt] (-0.65,-4.85) rectangle (16.05,-7.85);
+  \node[draw=black,fill=white,font=\fontsize{6.0}{7}\selectfont\bfseries,anchor=north west,inner sep=2pt] at (-0.65,-4.85) {alt};
+  \node[font=\fontsize{6.0}{7}\selectfont\bfseries,anchor=west] at (0.1,-5.15) {[Observer thành công]};
+  \draw[ret] (14.8,-5.45) -- node[above,mlbl]{\texttt{ok}} (3.6,-5.45);
+  \draw[msg] (3.6,-5.9) -- node[above,mlbl]{\texttt{6a. commit() \& persist()}} (7.3,-5.9);
+  \draw[ret] (3.6,-6.25) -- node[above,mlbl]{\texttt{enrollment.toDTO()}} (0,-6.25);
+
+  \draw[dashed,line width=0.55pt] (-0.65,-6.50) -- (16.05,-6.50);
+  \node[font=\fontsize{6.0}{7}\selectfont\bfseries,anchor=west] at (0.1,-6.75) {[Observer ném lỗi]};
+  \draw[ret] (14.8,-6.98) -- node[above,mlbl]{\texttt{throw err}} (7.3,-6.98);
+  \draw[msg] (7.3,-7.32) -- node[above,mlbl,font=\fontsize{5.7}{6.8}\selectfont]{\texttt{6b. rollback()} (khôi phục 14 bảng)} (11.0,-7.32);
+  \draw[ret] (3.6,-7.60) -- node[above,mlbl]{\texttt{throw err} (không lưu rác \texttt{T04})} (0,-7.60);
+\end{tikzpicture}}%
+\caption{Sơ đồ tuần tự luồng \texttt{AcademicService.enrollStudent()} với giao dịch \texttt{UnitOfWork} và hoàn tác Observer}\label{fig:seq_enroll}
+\end{figure}
+
+Trên chế độ trực tuyến Supabase (\texttt{this.\#rpc} khác \texttt{null}), bước 3--5 trong Hình~\ref{fig:seq_enroll} được thực thi trong hàm PostgreSQL \texttt{rpc\_enroll\_student}, sau đó \texttt{LmsEventBus.notify()} nhận cờ \texttt{persistedByRpc: true} để \texttt{NotificationObserver} không ghi trùng thông báo \texttt{T14}. Báo cáo không kèm phần minh chứng IDE Debugging (ảnh chụp Breakpoint, Call Stack hoặc Watch Variables).

@@ -1,0 +1,630 @@
+\section{Kiểm thử}
+
+\subsection{Kiểm thử thủ công 20 chức năng}\label{sec:manual_qa}
+
+
+\subsubsection*{F1.1.1 — Đăng nhập, đăng xuất \& phiên làm việc (5 TC, 5 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.1.1}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Chọn nhanh từng thẻ vai trò (Admin / Giảng viên / Học viên) và kiểm tra nút hiện/ẩn mật khẩu. & Ô SĐT tự điền đúng tài khoản tương ứng, nhãn điều hướng cập nhật theo vai trò; nút mắt chuyển đổi rõ giữa mật khẩu ẩn và hiện (đã ẩn icon mặc định của Edge). \\ \hline
+\textbf{TC-02} & Đăng nhập thành công với tài khoản hợp lệ của cả 3 vai trò (0901234001, 0901234011, 0987654001). & Điều hướng thẳng về đúng trang mặc định theo vai trò (Khóa học / Lớp học của tôi / Ghi danh). \\ \hline
+\textbf{TC-03} & Nhập sai SĐT/mật khẩu hoặc đăng nhập bằng tài khoản đang bị khóa. & Chặn đăng nhập và hiện thông báo lỗi tiếng Việt rõ ràng; không tạo phiên trong sessionStorage. \\ \hline
+\textbf{TC-04} & Để phiên làm việc hết hạn hoặc truy cập khi token không còn hiệu lực (session\_not\_found). & Tự làm mới token khi có refresh\_token hợp lệ; nếu phiên bị thu hồi thì xóa phiên cũ và đẩy về màn đăng nhập kèm thông báo tiếng Việt. \\ \hline
+\textbf{TC-05} & Khi Admin đang bật TOTP MFA: đăng nhập bước 1 rồi thử (a) nhập sai OTP 6 số, (b) bấm Quay lại, (c) nhập đúng OTP. & Phiên tạm aal1 chỉ giữ trong bộ nhớ JS; sai OTP báo lỗi inline, Quay lại hủy phiên tạm cục bộ (scope=local), đúng OTP nâng lên aal2 và vào trang quản trị. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_1_1_tc_01.jpg}{f1.1.1 TC-01}
+\qaimgequal{img_pdf/f1_1_1_tc_02.jpg}{f1.1.1 TC-02}
+\qaimgequal{img_pdf/f1_1_1_tc_03.jpg}{f1.1.1 TC-03}
+\qaimgequal{img_pdf/f1_1_1_tc_04.jpg}{f1.1.1 TC-04}
+\qaimgequal{img_pdf/f1_1_1_tc_05.jpg}{f1.1.1 TC-05}
+
+\clearpage
+\subsubsection*{F1.1.2 — Quản lý tài khoản \& đặt lại mật khẩu (10 TC, 11 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.1.2}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở trang Tài khoản lần đầu bằng Admin (0901234001). & Hiện danh sách tài khoản, mã rút gọn \#xxxxxxxx, không có nút Xóa, nhãn trạng thái tiếng Việt (Đang hoạt động / Đã khóa). \\ \hline
+\textbf{TC-02} & Lọc theo Tên/SĐT, Vai trò = Giảng viên, Trạng thái = Đang hoạt động rồi bấm Xóa lọc. & Danh sách thu hẹp đúng điều kiện; bấm Xóa lọc đặt lại đủ 3 ô và hiện toàn bộ tài khoản. \\ \hline
+\textbf{TC-03} & Bấm Cấp tài khoản mới và nhập SĐT 0999000112 (chưa lưu). & Ô Mã định danh đăng nhập tự sinh preview; hiện ô Mật khẩu khởi tạo và ẩn nút Khóa tài khoản. \\ \hline
+\textbf{TC-04} & Tạo tài khoản QA Test 112 (0999000112, Học viên, QaTest@1234) rồi nhấn F5. & Nút hiện spinner Đang lưu..., toast xanh thành công; sau F5 tài khoản vẫn còn trong danh sách. \\ \hline
+\textbf{TC-05} & Validate inline gộp (tạo mới \& sửa): tên rỗng/$<$2 ký tự, SĐT sai 12345, SĐT trùng 0901234011, MK $<$8 ký tự. & Mỗi lỗi hiện viền đỏ và chữ đỏ ngay dưới đúng ô tương ứng, tự focus ô lỗi đầu tiên; không ghi dữ liệu rác. \\ \hline
+\textbf{TC-06} & Chọn tài khoản QA, bấm Sửa đổi tên và chuyển vai trò sang Giảng viên, lưu rồi đăng nhập ở tab ẩn danh. & Lưu bền qua F5; tài khoản mới vào đúng trang mặc định của Giảng viên (f1.2.2-classes.html). \\ \hline
+\textbf{TC-07} & Tự bảo vệ Admin: chọn chính 0901234001 rồi thử đổi vai trò sang Học viên hoặc bấm Khóa tài khoản. & Chặn tự hạ vai trò (lỗi inline dưới ô Vai trò) và chặn tự khóa chính mình (toast đỏ). \\ \hline
+\textbf{TC-08} & Khóa tài khoản kiểm thử, thử đăng nhập ở tab ẩn danh rồi quay lại bấm Mở khóa tài khoản. & Badge đổi ngay sang Đã khóa và nút đổi thành Mở khóa tài khoản không cần F5; tab ẩn danh bị chặn truy cập. \\ \hline
+\textbf{TC-09} & Kiểm tra phân quyền tài khoản Giảng viên/Học viên không có quyền quản trị danh sách người dùng. & Menu Hệ thống không hiển thị mục Tài khoản; truy cập trực tiếp bị chuyển hướng về trang mặc định của vai trò. \\ \hline
+\textbf{TC-10} & Đặt lại mật khẩu tài khoản khác: (a) chọn chính Admin; (b) nhập MK $<$8 hoặc xác nhận lệch; (c) nhập MK mới hợp lệ và đăng nhập lại. & Tự nhắc chuyển sang F1.1.3 khi chọn chính Admin; báo lỗi inline nếu MK sai; đặt lại thành công qua Edge Function manage-users, MK cũ bị từ chối và MK mới đăng nhập được. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_1_2_tc_01.jpg}{f1.1.2 TC-01}
+\qaimgequal{img_pdf/f1_1_2_tc_02.jpg}{f1.1.2 TC-02}
+\qaimgequal{img_pdf/f1_1_2_tc_03.jpg}{f1.1.2 TC-03}
+\qaimgequal{img_pdf/f1_1_2_tc_04.jpg}{f1.1.2 TC-04}
+\qaimgequal{img_pdf/f1_1_2_tc_05abd.jpg}{f1.1.2 TC-05abd}
+\qaimgequal{img_pdf/f1_1_2_tc_05c.jpg}{f1.1.2 TC-05c}
+\qaimgequal{img_pdf/f1_1_2_tc_06.jpg}{f1.1.2 TC-06}
+\qaimgequal{img_pdf/f1_1_2_tc_07.jpg}{f1.1.2 TC-07}
+\qaimgequal{img_pdf/f1_1_2_tc_08.jpg}{f1.1.2 TC-08}
+\qaimgequal{img_pdf/f1_1_2_tc_09.jpg}{f1.1.2 TC-09}
+\qaimgequal{img_pdf/f1_1_2_tc_10.jpg}{f1.1.2 TC-10}
+
+\clearpage
+\subsubsection*{F1.1.3 — Hồ sơ cá nhân, đổi mật khẩu \& công tắc MFA TOTP (7 TC, 7 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.1.3}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở Hồ sơ \& Mật khẩu để kiểm tra hiển thị và khóa trường định danh. & Mã định danh và Vai trò bị vô hiệu hóa (disabled); Họ tên, SĐT, ngày tham gia và trạng thái hiện đúng dữ liệu từ DB. \\ \hline
+\textbf{TC-02} & Validate inline hồ sơ (gộp bỏ trống, tên $<$2 ký tự, SĐT sai định dạng và SĐT trùng tài khoản khác). & Hiện viền đỏ và chữ đỏ ngay dưới đúng ô, focus vào ô lỗi đầu tiên, không ghi đè dữ liệu sai. \\ \hline
+\textbf{TC-03} & Cập nhật họ tên hợp lệ rồi bấm Lưu hồ sơ. & Toast xanh thành công, không tải lại toàn trang; tên trên thanh header và form cập nhật ngay, bền qua F5. \\ \hline
+\textbf{TC-04} & Đổi SĐT sang số hợp lệ chưa trùng rồi đăng xuất và đăng nhập lại bằng SĐT mới. & Ô Mã định danh tự đồng bộ theo SĐT mới; SĐT cũ bị từ chối, SĐT mới vào đúng tài khoản. \\ \hline
+\textbf{TC-05} & Validate inline đổi mật khẩu (gộp trống, sai MK hiện tại, MK mới $<$8 ký tự, trùng MK cũ, xác nhận lệch). & Mỗi lỗi hiện ngay dưới đúng ô mật khẩu tương ứng; không đổi mật khẩu khi còn lỗi. \\ \hline
+\textbf{TC-06} & Đổi mật khẩu hợp lệ rồi đăng xuất và đăng nhập lại bằng mật khẩu mới. & Toast xanh thành công, form tự xóa trắng; mật khẩu cũ bị từ chối, mật khẩu mới đăng nhập thành công. \\ \hline
+\textbf{TC-07} & Riêng Admin: gạt công tắc Bật/Tắt xác thực 2 lớp (TOTP) và kiểm tra ảnh QR Google Authenticator (MFA TOTP.png). & Sinh mã QR SVG sắc nét (220x220 px, kèm viewBox) và khóa bí mật sao chép được; tắt yêu cầu xác nhận OTP 6 số và đưa phiên về aal1. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_1_3_tc_01.jpg}{f1.1.3 TC-01}
+\qaimgequal{img_pdf/f1_1_3_tc_02.jpg}{f1.1.3 TC-02}
+\qaimgequal{img_pdf/f1_1_3_tc_03.jpg}{f1.1.3 TC-03}
+\qaimgequal{img_pdf/f1_1_3_tc_04.jpg}{f1.1.3 TC-04}
+\qaimgequal{img_pdf/f1_1_3_tc_05.jpg}{f1.1.3 TC-05}
+\qaimgequal{img_pdf/f1_1_3_tc_06.jpg}{f1.1.3 TC-06}
+\qaimgequal{img_pdf/mfa_totp.jpg}{MFA TOTP}
+
+\clearpage
+\subsubsection*{F1.2.1 — Thiết lập \& lưu trữ khóa học (8 TC, 8 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.2.1}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở trang Khóa học lần đầu bằng Admin (0901234001). & Hiển thị danh mục khóa học, mã khóa, chuẩn đầu ra, điểm tối thiểu và trạng thái (Đang mở / Đã lưu trữ); không có nút Xóa. \\ \hline
+\textbf{TC-02} & Lọc theo từ khóa mã/tên khóa và trạng thái Đang mở / Đã lưu trữ rồi bấm Xóa lọc. & Danh sách thu hẹp đúng điều kiện; bấm Xóa lọc hiển thị lại toàn bộ khóa học. \\ \hline
+\textbf{TC-03} & Bấm Tạo khóa học mới, nhập thông tin hợp lệ rồi lưu và nhấn F5. & Spinner lưu dữ liệu, toast xanh thành công; khóa học mới bền vững sau F5. \\ \hline
+\textbf{TC-04} & Validate inline tạo/sửa khóa học (mã/tên/chuẩn đầu ra trống, điểm tối thiểu ngoài 0.0--10.0, trùng mã). & Báo lỗi viền đỏ + chữ đỏ ngay dưới đúng ô và đưa con trỏ về ô lỗi đầu tiên. \\ \hline
+\textbf{TC-05} & Chọn một khóa học đang mở, bấm Sửa để thay đổi tên/mô tả/chuẩn đầu ra rồi bấm Lưu thay đổi (hoặc Hủy). & Chế độ Xem mặc định khóa ô nhập; bấm Sửa mới mở khóa và hiện Lưu thay đổi/Hủy; lưu bền qua F5. \\ \hline
+\textbf{TC-06} & Lưu trữ khóa học và kiểm tra khóa chỉnh sửa / mở lại khóa học. & Trạng thái đổi sang Đã lưu trữ, khóa toàn bộ ô nhập liệu và ẩn khỏi danh sách khóa khi mở lớp mới. \\ \hline
+\textbf{TC-07} & Kiểm tra liên phân hệ sang F1.2.2 khi có khóa học Đã lưu trữ. & Dropdown Khóa học gốc ở form mở lớp mới chỉ liệt kê khóa Đang mở. \\ \hline
+\textbf{TC-08} & Đăng nhập Giảng viên và Học viên để kiểm tra hiển thị khóa học. & Ẩn nút tạo/sửa/lưu trữ; chỉ thấy khóa Đang mở và khóa Đã lưu trữ mà mình từng tham gia giảng dạy/học tập. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_2_1_tc_01.jpg}{f1.2.1 TC-01}
+\qaimgequal{img_pdf/f1_2_1_tc_02.jpg}{f1.2.1 TC-02}
+\qaimgequal{img_pdf/f1_2_1_tc_03.jpg}{f1.2.1 TC-03}
+\qaimgequal{img_pdf/f1_2_1_tc_04.jpg}{f1.2.1 TC-04}
+\qaimgequal{img_pdf/f1_2_1_tc_05.jpg}{f1.2.1 TC-05}
+\qaimgequal{img_pdf/f1_2_1_tc_06.jpg}{f1.2.1 TC-06}
+\qaimgequal{img_pdf/f1_2_1_tc_07.jpg}{f1.2.1 TC-07}
+\qaimgequal{img_pdf/f1_2_1_tc_08.jpg}{f1.2.1 TC-08}
+
+\clearpage
+\subsubsection*{F1.2.2 — Quản lý lớp học \& phân công giảng viên (8 TC, 8 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.2.2}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở trang Lớp học lần đầu bằng Admin. & Hiện mã lớp, khóa học, GV phụ trách, sĩ số x HV, chip lịch học và badge trạng thái; không có nút Xóa. \\ \hline
+\textbf{TC-02} & Lọc theo mã/tên lớp, Khóa học, Trạng thái rồi bấm Xóa lọc. & Danh sách và bộ đếm thu hẹp đúng điều kiện; bấm Xóa lọc trả lại đầy đủ. \\ \hline
+\textbf{TC-03} & Bấm Mở lớp học mới, chọn khóa đang mở, GV, ngày học, lịch học (thứ + giờ riêng từng thứ) và lưu. & Dropdown Khóa học gốc chỉ liệt kê khóa Đang mở; mã lớp tự in hoa; chip lịch học đồng bộ sau F5. \\ \hline
+\textbf{TC-04} & Validate inline gộp (mã/tên trống hoặc $<$3 ký tự, Ngày kết thúc $<$ Ngày khai giảng, trùng mã lớp). & Mỗi lỗi hiện viền đỏ và chữ đỏ ngay dưới đúng ô, focus ô lỗi đầu tiên; không ghi dữ liệu rác. \\ \hline
+\textbf{TC-05} & Chọn lớp hiện có, bấm Sửa để đổi tên, giảng viên và lịch học (nút Áp giờ chung) rồi lưu. & Khóa học gốc và Mã lớp giữ disabled khi sửa; dữ liệu và chip lịch học mới bền qua F5. \\ \hline
+\textbf{TC-06} & Đóng lớp học và kiểm tra mở lại trực tiếp. & Badge đổi ngay sang Đã đóng, khóa toàn bộ ô nhập và nút chuyển sang Mở lại lớp học không cần F5. \\ \hline
+\textbf{TC-07} & Liên phân hệ sang F1.2.3 với lớp Đã đóng. & Nút ghi danh bị khóa và báo rõ không thể ghi danh vào lớp học đã đóng. \\ \hline
+\textbf{TC-08} & Đăng nhập Giảng viên và Học viên xem mục Lớp học của tôi. & Nhãn đổi thành Lớp học của tôi; chỉ hiện lớp mình phụ trách/ghi danh ở chế độ chỉ đọc. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_2_2_tc_01.jpg}{f1.2.2 TC-01}
+\qaimgequal{img_pdf/f1_2_2_tc_02.jpg}{f1.2.2 TC-02}
+\qaimgequal{img_pdf/f1_2_2_tc_03.jpg}{f1.2.2 TC-03}
+\qaimgequal{img_pdf/f1_2_2_tc_04.jpg}{f1.2.2 TC-04}
+\qaimgequal{img_pdf/f1_2_2_tc_05.jpg}{f1.2.2 TC-05}
+\qaimgequal{img_pdf/f1_2_2_tc_06.jpg}{f1.2.2 TC-06}
+\qaimgequal{img_pdf/f1_2_2_tc_07.jpg}{f1.2.2 TC-07}
+\qaimgequal{img_pdf/f1_2_2_tc_08.jpg}{f1.2.2 TC-08}
+
+\clearpage
+\subsubsection*{F1.2.3 — Ghi danh \& trạng thái theo học (6 TC, 6 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.2.3}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở trang Ghi danh lần đầu, kiểm tra bố cục Master--Detail và lọc mã/tên lớp. & Cột trái hiện sĩ số và chip lịch học; cột phải hiện 3 bộ đếm Đang học / Hoàn thành / Ngừng học, không có nút Xóa. \\ \hline
+\textbf{TC-02} & Ghi danh học viên chưa có trong lớp đang mở rồi nhấn F5. & Toast xanh đã đồng bộ thông báo ghi danh; bộ đếm Đang học tăng 1, học viên biến khỏi dropdown tránh trùng và bền qua F5. \\ \hline
+\textbf{TC-03} & Đăng nhập học viên vừa ghi danh, mở F1.5.1 Thông báo. & Thấy thông báo ghi danh tự động mới kèm badge chưa đọc trên thanh tiêu đề. \\ \hline
+\textbf{TC-04} & Đổi trạng thái bản ghi QA từ Đang học sang Ngừng học rồi đổi lại Đang học. & Sĩ số và 2 bộ đếm cập nhật tức thời theo từng thao tác; học viên hiện lại trong dropdown khi Ngừng học. \\ \hline
+\textbf{TC-05} & Chuyển bản ghi QA sang Hoàn thành rồi thử đổi ngược về Đang học/Ngừng học. & Cột Hoàn thành tự điền ngày và bền qua F5; thao tác chuyển ngược bị chặn kèm toast đỏ. \\ \hline
+\textbf{TC-06} & Đăng nhập Giảng viên và Học viên xem trang Ghi danh. & Ẩn khung ghi danh và khóa dropdown trạng thái; GV chỉ thấy lớp phụ trách, HV chỉ thấy dòng của chính mình. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_2_3_tc_01.jpg}{f1.2.3 TC-01}
+\qaimgequal{img_pdf/f1_2_3_tc_02.jpg}{f1.2.3 TC-02}
+\qaimgequal{img_pdf/f1_2_3_tc_03.jpg}{f1.2.3 TC-03}
+\qaimgequal{img_pdf/f1_2_3_tc_04.jpg}{f1.2.3 TC-04}
+\qaimgequal{img_pdf/f1_2_3_tc_05.jpg}{f1.2.3 TC-05}
+\qaimgequal{img_pdf/f1_2_3_tc_06.jpg}{f1.2.3 TC-06}
+
+\clearpage
+\subsubsection*{F1.3.1 — Biên soạn bài học \& học liệu số (7 TC, 8 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.3.1}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Đăng nhập Giảng viên (0901234011), mở F1.3.1 và chuyển lớp phụ trách. & Chip lịch học và danh sách bài học khớp đúng lớp; mỗi giảng viên chỉ thấy lớp mình phụ trách. \\ \hline
+\textbf{TC-03} & Validate inline gộp 2 form Bài học và Học liệu (trống, $<$2 ký tự, thứ tự $\leq$0/số lẻ, URL sai giao thức, tệp $>$25 MB). & Mỗi lỗi hiện viền đỏ + chữ đỏ ngay dưới đúng ô và đưa con trỏ về ô lỗi đầu tiên; không gửi request sai. \\ \hline
+\textbf{TC-04} & Tạo bài học mới ở trạng thái Bản nháp (bỏ tích Xuất bản cho học viên) và kiểm tra bên F1.3.2. & Mặc định bản nháp, khối Học liệu số ẩn khi tạo mới; học viên chưa thấy bài học này. \\ \hline
+\textbf{TC-05} & Sửa và xuất bản bài học (Bản nháp $\rightarrow$ Đã xuất bản) rồi kiểm tra bên F1.3.2. & Mở khóa checkbox xuất bản khi sửa; sau khi lưu bài học hiện ngay bên màn học viên. \\ \hline
+\textbf{TC-06} & Sắp xếp thứ tự bài học bằng mũi tên Lên/Xuống (hoặc Sửa thứ tự $\rightarrow$ Lưu thứ tự) rồi F5. & Đổi chỗ mượt và đánh số lại liên tục 1..N; sau F5 vẫn giữ đúng thứ tự. \\ \hline
+\textbf{TC-07} & Tải tệp thật lên Storage, thêm liên kết https://..., mở thử và xóa 1 học liệu. & Tự nhận định dạng tệp, tải lên bucket materials, mở bằng signed URL và xóa bền qua F5. \\ \hline
+\textbf{TC-08} & Xóa có điều kiện bài học: (a) bài đã có lượt học T07; (b) bài kiểm thử chưa có T07 kèm học liệu. & Bài đã có lượt học bị khóa nút Xóa; bài chưa có lượt học xóa sạch cả bài học và học liệu con. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_3_1_tc_01.jpg}{f1.3.1 TC-01}
+\qaimgequal{img_pdf/f1_3_1_tc_03a.jpg}{f1.3.1 TC-03a}
+\qaimgequal{img_pdf/f1_3_1_tc_03b.jpg}{f1.3.1 TC-03b}
+\qaimgequal{img_pdf/f1_3_1_tc_04.jpg}{f1.3.1 TC-04}
+\qaimgequal{img_pdf/f1_3_1_tc_05.jpg}{f1.3.1 TC-05}
+\qaimgequal{img_pdf/f1_3_1_tc_06.jpg}{f1.3.1 TC-06}
+\qaimgequal{img_pdf/f1_3_1_tc_07.jpg}{f1.3.1 TC-07}
+\qaimgequal{img_pdf/f1_3_1_tc_08.jpg}{f1.3.1 TC-08}
+
+\clearpage
+\subsubsection*{F1.3.2 — Các bài học \& đánh dấu hoàn thành (5 TC, 5 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.3.2}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Đăng nhập Học viên (0987654001), kiểm tra lớp đang học, chip lịch và chuyển bài. & Chỉ hiện lớp HV đang ghi danh; chip lịch khớp dữ liệu; chuyển bài tức thì. \\ \hline
+\textbf{TC-02} & Mở bài học chưa có học liệu đính kèm (hoặc lớp chưa có bài xuất bản). & Hiện thông báo trạng thái rỗng rõ ràng, không vỡ bố cục. \\ \hline
+\textbf{TC-03} & Mở học liệu tệp Storage riêng tư lẫn liên kết https://... & Tệp Storage mở qua signed URL tạm thời; liên kết ngoài mở đúng đích. \\ \hline
+\textbf{TC-04} & Bấm Đánh dấu đã hoàn thành một bài Đang học rồi nhấn F5. & Toast xanh, badge đổi Đã hoàn thành kèm mốc giờ, thanh tiến độ tăng và không có nút hoàn tác/xóa. \\ \hline
+\textbf{TC-05} & Mở song song tab HV (F1.3.2) và tab GV (F1.3.1/F1.3.3), hoàn thành bài và thêm/xóa học liệu. & Hai phía tự đồng bộ tiến độ và học liệu trực tiếp không cần nhấn F5. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_3_2_tc_01.jpg}{f1.3.2 TC-01}
+\qaimgequal{img_pdf/f1_3_2_tc_02.jpg}{f1.3.2 TC-02}
+\qaimgequal{img_pdf/f1_3_2_tc_03.jpg}{f1.3.2 TC-03}
+\qaimgequal{img_pdf/f1_3_2_tc_04.jpg}{f1.3.2 TC-04}
+\qaimgequal{img_pdf/f1_3_2_tc_05.jpg}{f1.3.2 TC-05}
+
+\clearpage
+\subsubsection*{F1.3.3 — Theo dõi tiến độ học tập theo lớp (4 TC, 4 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.3.3}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở F1.3.3 bằng Admin/GV, chọn lớp học và quan sát 3 thẻ KPI cùng chip lịch học. & Hiện đúng tỷ lệ TB lớp, số HV hoàn thành 100\% và số HV cần nhắc nhở theo nhịp thời gian lớp học (không báo động giả ở lớp mới khai giảng). \\ \hline
+\textbf{TC-02} & Thử các nút lọc nhanh (Tất cả / Cần nhắc / Chưa học / Hoàn thành 100\%). & Bảng lọc đúng nhóm học viên kèm lý do cụ thể (chậm nhịp / ngưng tương tác $\geq$ 7 ngày). \\ \hline
+\textbf{TC-03} & Tìm kiếm theo tên/SĐT/email và đổi tiêu chí sắp xếp (Tên A--Z / Ưu tiên cần nhắc / Tiến độ). & Danh sách cập nhật tức thời, giữ cột Học viên cố định trái khi cuộn ngang. \\ \hline
+\textbf{TC-04} & Bấm Xuất CSV và kiểm tra tệp tải về. & Tải về tệp UTF-8 BOM mở đúng tiếng Việt có dấu trên Excel với đầy đủ số liệu khớp bảng. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_3_3_tc_01.jpg}{f1.3.3 TC-01}
+\qaimgequal{img_pdf/f1_3_3_tc_02.jpg}{f1.3.3 TC-02}
+\qaimgequal{img_pdf/f1_3_3_tc_03.jpg}{f1.3.3 TC-03}
+\qaimgequal{img_pdf/f1_3_3_tc_04.jpg}{f1.3.3 TC-04}
+
+\clearpage
+\subsubsection*{F1.4.1 — Biên soạn \& phát hành bài tập / đề thi (6 TC, 6 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.4.1}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Giáo viên mở tạo bài đánh giá, nhập thông tin bắt buộc và chọn một kỹ năng. & Form tạo bài hoạt động; kỹ năng được chọn tự nhận 100\%, ô trọng số không cần nhập. \\ \hline
+\textbf{TC-02} & Thử lưu bài khi chưa chọn kỹ năng nào. & Không lưu; hiện lỗi yêu cầu chọn ít nhất một kỹ năng và đưa con trỏ về khu vực chọn kỹ năng. \\ \hline
+\textbf{TC-03} & Chọn từ hai kỹ năng trở lên rồi kiểm tra các ô trọng số. & Ô trọng số chỉ hiện và nhập được ở kỹ năng đã chọn; kỹ năng bỏ chọn không có ô nhập. \\ \hline
+\textbf{TC-04} & Với nhiều kỹ năng, thử tổng trọng số khác 100\%, rồi sửa về 100\% và lưu. & Tổng sai bị chặn và báo lỗi; tổng đúng được lưu. Nút Chia đều phân bổ đủ 100\% (ví dụ 3 kỹ năng: 34\%, 33\%, 33\%). \\ \hline
+\textbf{TC-05} & Mở sửa bài đã lưu, thay đổi kỹ năng và trọng số rồi lưu; mở lại bài. & Kỹ năng và trọng số mới được lưu, hiển thị đúng sau khi mở lại. \\ \hline
+\textbf{TC-06} & Tạo bài có tệp đính kèm, lưu/phát hành rồi mở bài từ phía học viên. & Tệp gắn đúng bài và mở được; các phần kỹ năng phía học viên khớp cấu hình đã lưu. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_4_1_tc_01.jpg}{f1.4.1 TC-01}
+\qaimgequal{img_pdf/f1_4_1_tc_02.jpg}{f1.4.1 TC-02}
+\qaimgequal{img_pdf/f1_4_1_tc_03.jpg}{f1.4.1 TC-03}
+\qaimgequal{img_pdf/f1_4_1_tc_04.jpg}{f1.4.1 TC-04}
+\qaimgequal{img_pdf/f1_4_1_tc_05.jpg}{f1.4.1 TC-05}
+\qaimgequal{img_pdf/f1_4_1_tc_06.jpg}{f1.4.1 TC-06}
+
+\clearpage
+\subsubsection*{F1.4.2 — Nộp bài tập thường xuyên (6 TC, 6 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.4.2}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Đăng nhập Học viên (0987654001), mở F1.4.2 và kiểm tra danh sách cùng bộ lọc lớp. & Chỉ hiện bài tập HOMEWORK (không lẫn QUIZ\_EXAM) của lớp đang học; phân biệt rõ Chưa làm, Bản nháp, Đã nộp, Đã chấm. \\ \hline
+\textbf{TC-02} & Đọc yêu cầu nhiều dòng và bấm Xem trực tiếp / Ẩn tệp đề bài. & Giữ nguyên xuống dòng; tệp hiển thị ngay trong khung bên dưới, không chuyển tab mới. \\ \hline
+\textbf{TC-03} & Validate inline gộp: nộp trống cả chữ lẫn tệp, URL sai giao thức, tệp $>$15 MB. & Hiện viền đỏ và chữ đỏ ngay dưới đúng ô, focus ô lỗi đầu tiên; không gửi request sai. \\ \hline
+\textbf{TC-04} & Lưu bản nháp kèm tệp tải lên Storage rồi nhấn F5 và bấm Xem trực tiếp. & Trạng thái chuyển Bản nháp; sau F5 giữ nguyên nội dung, tệp và cho phép xem trực tiếp qua signed URL. \\ \hline
+\textbf{TC-05} & Mở lại bản nháp, sửa nội dung rồi lưu nháp lần nữa / nộp bài chính thức. & Bản nháp giữ IN\_PROGRESS khi lưu sửa; khi nộp chính thức chuyển SUBMITTED và khóa nút Lưu bản nháp. \\ \hline
+\textbf{TC-06} & Chọn bài ở trạng thái Đã chấm. & Toàn bộ ô nhập/tệp bị khóa, hiện điểm tổng kết và nút Xem điểm \& Nhận xét dẫn sang F1.4.4. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_4_2_tc_01.jpg}{f1.4.2 TC-01}
+\qaimgequal{img_pdf/f1_4_2_tc_02.jpg}{f1.4.2 TC-02}
+\qaimgequal{img_pdf/f1_4_2_tc_03.jpg}{f1.4.2 TC-03}
+\qaimgequal{img_pdf/f1_4_2_tc_04.jpg}{f1.4.2 TC-04}
+\qaimgequal{img_pdf/f1_4_2_tc_05.jpg}{f1.4.2 TC-05}
+\qaimgequal{img_pdf/f1_4_2_tc_06.jpg}{f1.4.2 TC-06}
+
+\clearpage
+\subsubsection*{F1.4.3 — Phòng thi trực tuyến có giám sát (5 TC, 5 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.4.3}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở một đề còn hạn thuộc lớp đã ghi danh; kiểm tra yêu cầu/tệp đề và các phần kỹ năng. & Hiện đúng đề, thời lượng, đồng hồ, yêu cầu và kỹ năng được cấu hình; tệp đề mở trong phòng thi. \\ \hline
+\textbf{TC-02} & Học viên nhập câu trả lời ở các phần, chuyển tab, chờ autosave rồi mở lại lượt thi. & Câu trả lời của học viên được giữ đúng từng phần và khôi phục; lượt thi vẫn IN\_PROGRESS. \\ \hline
+\textbf{TC-03} & Thu và lưu Speaking (hoặc dùng âm thanh mẫu trong Mock), sau đó phát preview. & Bản ghi được đính kèm bài thi và phát được. \\ \hline
+\textbf{TC-04} & Trong Mock, bật fullscreen rồi mô phỏng vi phạm: một lần trước ngưỡng và tiếp tục đến ngưỡng tối đa. & Bộ đếm/nhật ký cập nhật; trước ngưỡng vẫn làm tiếp, chạm ngưỡng tự chuyển AUTO\_SUBMITTED và khóa bài. \\ \hline
+\textbf{TC-05} & Thử nộp bài trống rồi nộp bài có câu trả lời; trên lượt thi Mock riêng thời lượng 1 phút, thử thêm trường hợp hết giờ. & Bài trống bị từ chối; nộp hợp lệ thành SUBMITTED; hết giờ tự thành AUTO\_SUBMITTED. Cả hai trạng thái kết thúc đều khóa bài. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_4_3_tc_01.jpg}{f1.4.3 TC-01}
+\qaimgequal{img_pdf/f1_4_3_tc_02.jpg}{f1.4.3 TC-02}
+\qaimgequal{img_pdf/f1_4_3_tc_03.jpg}{f1.4.3 TC-03}
+\qaimgequal{img_pdf/f1_4_3_tc_04.jpg}{f1.4.3 TC-04}
+\qaimgequal{img_pdf/f1_4_3_tc_05.jpg}{f1.4.3 TC-05.}
+
+\clearpage
+\subsubsection*{F1.4.4 — Chấm điểm 4 kỹ năng \& trả kết quả (5 TC, 5 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.4.4}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở một bài nộp đã hoàn tất; xem nội dung, tệp/ghi âm đính kèm và nhật ký vi phạm nếu có. & Đúng học viên, lớp và đề; nội dung cùng tệp/ghi âm mở được; nhật ký và số lần vi phạm khớp bài nộp. \\ \hline
+\textbf{TC-02} & Với bài có chia kỹ năng, xác nhận chỉ kỹ năng đã chọn được bật để nhập điểm; nhập điểm ở các ô bật và nhận xét rồi lưu. & Chỉ các ô thuộc kỹ năng đã chọn nhập được; nhãn/trọng số khớp cấu hình; điểm và nhận xét được lưu; trạng thái GRADED và Overall hiển thị. \\ \hline
+\textbf{TC-03} & Thử lưu khi chưa nhập điểm nào; thử nhập điểm nhỏ hơn 0 hoặc lớn hơn 10. & Hiện lỗi tại vùng điểm; không lưu kết quả sai hoặc chuyển bài sang GRADED. \\ \hline
+\textbf{TC-04} & Sửa điểm và nhận xét của một bài đã chấm rồi lưu lại. & Điểm/nhận xét mới được lưu; số lần sửa tăng đúng 1. \\ \hline
+\textbf{TC-05} & Học viên nhận thông báo sau khi giáo viên chấm hoặc cập nhật điểm; mở thông báo và xem kết quả. & Thông báo ghi điểm Overall ngay trong nội dung; trang kết quả hiện điểm từng kỹ năng, Overall và nhận xét mới nhất; các ô điểm/nhận xét ở chế độ chỉ xem. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_4_4_tc_01.jpg}{f1.4.4 TC-01}
+\qaimgequal{img_pdf/f1_4_4_tc_02.jpg}{f1.4.4 TC-02}
+\qaimgequal{img_pdf/f1_4_4_tc_03.jpg}{f1.4.4 TC-03}
+\qaimgequal{img_pdf/f1_4_4_tc_04.jpg}{f1.4.4 TC-04}
+\qaimgequal{img_pdf/f1_4_4_tc_05.jpg}{f1.4.4 TC-05}
+
+\clearpage
+\subsubsection*{F1.4.5 — Giải đáp thắc mắc 1--1 sau trả kết quả (5 TC, 5 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.4.5}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở F1.4.5 bằng tài khoản Học viên hoặc Giảng viên có ít nhất 2 bài đã chấm (và có bài chưa chấm); lần lượt bấm chuyển giữa các luồng bên trái. & Chỉ hiển thị bài trạng thái GRADED (bài IN\_PROGRESS/SUBMITTED không xuất hiện). Danh sách hiển thị đúng tên học viên, Overall, tên bài, số tin nhắn, mã lớp và xếp luồng mới tương tác lên trên; khung phải đổi đúng cặp Học viên \& Giảng viên, điểm L/S/R/W/Overall và đúng lịch sử tin nhắn. \\ \hline
+\textbf{TC-02} & Ở khung trả lời, lần lượt bấm Gửi tới ... khi để trống, rồi khi chỉ nhập 1 ký tự (ví dụ a). & Không gửi được; hiện viền đỏ và lỗi inline ngay dưới \#reply-content (Vui lòng nhập nội dung tin nhắn. / Nội dung trao đổi tối thiểu 2 ký tự.), giữ con trỏ tại ô nhập; số tin nhắn không tăng. \\ \hline
+\textbf{TC-03} & Học viên gửi câu hỏi hợp lệ ($\geq$ 2 ký tự) tới Giảng viên; mở F1.4.5 bằng Giảng viên ở tab khác (không đang gõ) rồi trả lời lại; kiểm tra toàn bộ khung tin nhắn. & Toast xanh xác nhận đúng người nhận; tin nhắn hiện ngay nhãn (Học viên) / (Giảng viên) kèm thời gian, số tin nhắn tăng và luồng nổi lên đầu danh sách. Phía Giảng viên tự đồng bộ tin mới không cần F5. Không có nút sửa hoặc xóa trên mọi tin nhắn (Lịch sử trao đổi được bảo lưu -- chế độ CR). \\ \hline
+\textbf{TC-04} & Sau khi có phản hồi ở TC-03 (thử 1 tin dài $>$ 80 ký tự), sang Thông báo (F1.5.1) của người nhận, chọn thông báo Phản hồi: $<$tên bài$>$ rồi bấm Đi đến tin nhắn. & Thông báo hiện đúng tên người gửi và đoạn xem trước (cắt gọn … nếu $>$ 80 ký tự); bấm Đi đến tin nhắn tự đánh dấu đã đọc, mở thẳng f1.4.5-discussions.html?resultId=..., chọn đúng luồng và đặt con trỏ vào \#reply-content. \\ \hline
+\textbf{TC-05} & Đăng nhập tài khoản Admin (0901234001), mở F1.4.5 và bấm xem các luồng trao đổi giữa các lớp. & Admin xem được toàn bộ luồng bài đã chấm và lịch sử tin nhắn để giám sát; không có khung nhập/nút gửi, chỉ hiện dòng Chế độ Admin: Chỉ theo dõi (Read-Only).. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_4_5_tc_01.jpg}{f1.4.5 TC-01}
+\qaimgequal{img_pdf/f1_4_5_tc_02.jpg}{f1.4.5 TC-02}
+\qaimgequal{img_pdf/f1_4_5_tc_03.jpg}{f1.4.5 TC-03}
+\qaimgequal{img_pdf/f1_4_5_tc_04.jpg}{f1.4.5 TC-04}
+\qaimgequal{img_pdf/f1_4_5_tc_05.jpg}{f1.4.5 TC-05}
+
+\clearpage
+\subsubsection*{F1.4.6 — Xét cấp, xác thực \& thu hồi chứng chỉ Snapshot (6 TC, 6 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.4.6}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & (a) Đăng nhập Admin (0901234001), mở F1.4.6 ngay trên dữ liệu hiện tại. (b) Sang tài khoản Lê Hoàng Nam (0987654001) $\rightarrow$ F1.3.2, lớp BIZ-B2-K05, đánh dấu hoàn thành 1/1 bài học $\rightarrow$ quay lại Admin F1.4.6. & (a) Danh sách đủ điều kiện hiện 0 học viên (chưa đủ ở BIZ-B2-K05 do 0/1 bài). (b) Sau khi hoàn thành bài BIZ-B2-K05, hiện đúng 1 ứng viên duy nhất: Lê Hoàng Nam · BIZ-B2-K05 · Cuối kỳ: 7.3 / min 7; không hiện IELTS-65-K12, IELTS-FD-K11, Nguyễn Thảo Chi hay QA Profile Ok. \\ \hline
+\textbf{TC-02} & Tại Admin F1.4.6, bấm Cấp chứng chỉ cho Lê Hoàng Nam · BIZ-B2-K05; kiểm tra nhanh sang F1.2.3 và thông báo của Nam (F1.5.1). & Toast xanh Đã cấp chứng chỉ LEX-2026-BIZB2K-003., danh sách đủ điều kiện về 0; thẻ mới nhãn Hiệu lực, khung phải hiện BẢN CHỤP CỐ ĐỊNH LÚC CẤP CHỨNG CHỈ (họ tên Lê Hoàng Nam, khóa BIZ-ENG-B2, điểm cuối kỳ Overall 7.3 và 4 kỹ năng L/S/R/W). Ở F1.2.3, chỉ BIZ-B2-K05 chuyển COMPLETED (IELTS-65-K12 vẫn giữ STUDYING); Nam nhận thông báo Cấp chứng chỉ LEX-2026-BIZB2K-003. \\ \hline
+\textbf{TC-03} & Trên LEX-2026-BIZB2K-003 (Hiệu lực), kiểm tra không có nút sửa/xóa; sang F1.2.1 chọn khóa BIZ-ENG-B2 (tên gốc: Tiếng Anh Thương mại \& Giao tiếp B2, trạng thái Đang mở), bấm Sửa, tự gõ thử tên mới (ví dụ thêm  - Test vào cuối) $\rightarrow$ Lưu thay đổi; quay lại F1.4.6 mở LEX-2026-BIZB2K-003 đối chiếu, sau đó vào F1.2.1 đổi lại tên gốc. (Không sửa IELTS Foundation 5.0 hay họ tên Nam để không đụng FD11-001 / FD11-002.) & Có dòng Thông tin đã cấp không thể chỉnh sửa hoặc xóa. và không có nút sửa/xóa. Dù ở F1.2.1 đã đổi tên khóa, trường Khóa học trên LEX-2026-BIZB2K-003 vẫn giữ nguyên Tiếng Anh Thương mại \& Giao tiếp B2 (đúng bản chụp course\_name\_snap lúc cấp). \\ \hline
+\textbf{TC-04} & (Chạy trước TC-05) Trên thanh \#verify-form (Admin), lần lượt: (a) nhập LEX-9999-NOPE-001 $\rightarrow$ Xác thực mã; (b) nhập   lex-2026-fd11-001   $\rightarrow$ Xác thực mã; (c) nhập lex-2026-bizb2k-003 $\rightarrow$ Xác thực mã; (d) bấm Hiện tất cả. & (a) Toast cảnh báo Không tìm thấy chứng chỉ với mã LEX-9999-NOPE-001., danh sách rỗng; (b)/(c) tự chuẩn hóa chữ hoa/trim, toast xanh Xác thực thành công: $<$certCode$>$ (Hiệu lực). và mở đúng chi tiết (FD11-001 Overall 5.8 / BIZB2K-003 Overall 7.3); (d) hiện lại đủ 3 chứng chỉ (FD11-001, FD11-002, BIZB2K-003). \\ \hline
+\textbf{TC-05} & (Thu hồi 1 chiều -- chỉ thao tác trên LEX-2026-BIZB2K-003, tuyệt đối không chọn LEX-2026-FD11-001) Lần lượt bấm Thu hồi chứng chỉ khi: (a) để trống lý do; (b) nhập abc ($<$ 5 ký tự); (c) nhập Thu hồi thử nghiệm QA F1.4.6 ($\geq$ 5 ký tự). & (a)/(b) Chặn submit, viền đỏ + lỗi inline dưới \#revoke-reason (Phải nhập lý do thu hồi chứng chỉ. / Phải nhập lý do thu hồi chứng chỉ tối thiểu 5 ký tự.), giữ focus; (c) LEX-2026-BIZB2K-003 chuyển Đã thu hồi, hiện khung đỏ kèm ngày \& lý do, ẩn form thu hồi, không quay lại danh sách xét cấp; Nam nhận thông báo Thu hồi chứng chỉ LEX-2026-BIZB2K-003 kèm lý do. LEX-2026-FD11-001 vẫn giữ Hiệu lực. \\ \hline
+\textbf{TC-06} & Đăng nhập tài khoản Lê Hoàng Nam (0987654001), mở F1.4.6, bấm xem lần lượt LEX-2026-FD11-001 và LEX-2026-BIZB2K-003. & Ẩn hoàn toàn khung xét cấp của Admin và form thu hồi. LEX-2026-FD11-001 hiện Hiệu lực kèm dòng Chứng chỉ hợp lệ. Thao tác thu hồi chỉ thuộc thẩm quyền Quản trị viên (Admin).; LEX-2026-BIZB2K-003 hiện Đã thu hồi kèm khung đỏ lý do Thu hồi thử nghiệm QA F1.4.6. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_4_6_tc_01.jpg}{f1.4.6 TC-01}
+\qaimgequal{img_pdf/f1_4_6_tc_02.jpg}{f1.4.6 TC-02}
+\qaimgequal{img_pdf/f1_4_6_tc_03.jpg}{f1.4.6 TC-03}
+\qaimgequal{img_pdf/f1_4_6_tc_04.jpg}{f1.4.6 TC-04}
+\qaimgequal{img_pdf/f1_4_6_tc_05.jpg}{f1.4.6 TC-05}
+\qaimgequal{img_pdf/f1_4_6_tc_06.jpg}{f1.4.6 TC-06}
+
+\clearpage
+\subsubsection*{F1.5.1 — Thông báo học tập (6 TC, 6 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.5.1}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Đăng nhập Học viên (0987654001), mở F1.5.1, bấm chuyển qua lại giữa các thông báo và bật/tắt Chỉ hiện chưa đọc (\#chk-unread-only). & Ẩn khung soạn \#compose-panel của GV/Admin. Hộp thư hiển thị đúng \#notif-count, loại thông báo, mã lớp, người gửi, chấm xanh chưa đọc; khung phải đổi đúng tiêu đề, nội dung, mã rút gọn và trạng thái đọc. Khi bật Chỉ hiện chưa đọc, chỉ còn các thông báo có chấm xanh. \\ \hline
+\textbf{TC-02} & Chọn 1 thông báo chưa đọc của Học viên rồi bấm Đánh dấu đã đọc. & Toast xanh Đã đánh dấu đã đọc.; chấm xanh biến mất, nút đổi thành nhãn Đã đọc lúc ..., badge chưa đọc trên header giảm 1. Khi bật Chỉ hiện chưa đọc, thông báo vừa đọc không còn trong danh sách. \\ \hline
+\textbf{TC-03} & Đăng nhập Giảng viên (0901234011) hoặc Admin (0901234001), mở F1.5.1, lần lượt bấm Gửi thông báo khi: (a) để trống tiêu đề \& nội dung; (b) nhập 1 ký tự (vd a) vào từng ô. & Chặn gửi; hiện viền đỏ và lỗi inline ngay dưới đúng ô (Tiêu đề thông báo không được để trống. / ...ít nhất 2 ký tự., Nội dung thông báo không được để trống. / ...ít nhất 2 ký tự.) và đưa con trỏ về ô lỗi đầu tiên. \\ \hline
+\textbf{TC-04} & (Dữ liệu thật lexisLMS SA) Ở form soạn (GV 0901234011 hoặc Admin), đổi lớp \#compose-class sang IELTS-65-K12, đối chiếu dòng \#compose-recipients-hint; nhập tiêu đề Nhắc ôn tập QA F1.5.1 và nội dung hợp lệ $\rightarrow$ bấm Gửi thông báo. (Mở sẵn tab Học viên 0987654001 để quan sát.) & \#compose-recipients-hint liệt kê đúng 2 HV: Lê Hoàng Nam, QA Profile Ok (loại trừ Nguyễn Thảo Chi đã DROPPED). Gửi xong hiện toast Đã gửi thông báo tới 2 học viên trong lớp., ô tiêu đề/nội dung tự xóa trắng; phía Học viên tự nhận thông báo mới và badge tăng không cần F5. \\ \hline
+\textbf{TC-05} & (a) Phía Học viên (0987654001), chọn Nhắc ôn tập QA F1.5.1 vừa nhận ở TC-04 $\rightarrow$ bấm Xóa thông báo. (b) Phía Giảng viên (0901234011), kiểm tra hộp thư sau khi Nam xóa, chọn 1 thông báo do Học viên gửi (loại Phản hồi thắc mắc), rồi chọn bản Nhắc ôn tập QA F1.5.1 còn lại (của QA Profile Ok) do mình gửi $\rightarrow$ bấm Xóa thông báo. & (a) Toast cảnh báo Đã xóa thông báo.; bản ghi của Nam bị xóa cứng khỏi T14 nên biến mất ở cả Nam lẫn hộp gửi của GV (bản của QA Profile Ok vẫn còn nguyên ở GV và QA Profile Ok), không hiện lại sau F5. (b) Ở thông báo do Học viên gửi, ẩn nút Xóa thông báo và hiện Bạn chỉ có thể xóa thông báo do mình gửi hoặc nhận.; ở bản của QA Profile Ok do chính GV gửi, có nút và xóa thành công (mất ở cả GV và QA Profile Ok). \\ \hline
+\textbf{TC-06} & Đăng nhập Admin (0901234001), mở F1.5.1, gửi 1 thông báo thử nghiệm tới lớp rồi xóa trực tiếp bản ghi đó (hoặc xóa thông báo hệ thống đã nhận) và nhấn F5. & Admin soạn/gửi/xem được các thông báo liên quan tài khoản mình và có nút Xóa thông báo; xóa xong cập nhật ngay \#notif-count và không còn sau F5. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\noindent\textbf{Hạn chế của bảng T14:} Do \texttt{T14 (notifications)} lưu phẳng theo từng cặp người gửi--người nhận, gửi thông báo tới lớp $N$ học viên sẽ tạo $N$ bản ghi riêng (hộp gửi hiện $N$ dòng) và xóa cứng một dòng sẽ làm mất ở cả phía người gửi lẫn người nhận của dòng đó.
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_5_1_tc_01.jpg}{f1.5.1 TC-01}
+\qaimgequal{img_pdf/f1_5_1_tc_02.jpg}{f1.5.1 TC-02}
+\qaimgequal{img_pdf/f1_5_1_tc_03.jpg}{f1.5.1 TC-03}
+\qaimgequal{img_pdf/f1_5_1_tc_04.jpg}{f1.5.1 TC-04}
+\qaimgequal{img_pdf/f1_5_1_tc_05.jpg}{f1.5.1 TC-05}
+\qaimgequal{img_pdf/f1_5_1_tc_06.jpg}{f1.5.1 TC-06}
+
+\clearpage
+\subsubsection*{F1.5.2 — Báo cáo bảng điểm \& kết quả theo lớp (5 TC, 5 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.5.2}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở F1.5.2 bằng Admin (0901234001), đối chiếu với tài khoản Giảng viên (0901234011) ở chế độ lọc mặc định (Mặc định (Ưu tiên Thi cuối kỳ)). & Admin thấy mọi lớp (IELTS-65-K12, IELTS-FD-K11, BIZ-B2-K05, ...); GV chỉ thấy lớp mình phụ trách (không thấy IELTS-FD-K11). Học viên DROPPED (vd Nguyễn Thảo Chi ở IELTS-65-K12) bị loại trừ. 3 thẻ KPI (Điểm trung bình lớp, Tỷ lệ đạt chuẩn đầu ra, Tiến độ chấm điểm) khớp đúng bảng; bài IN\_PROGRESS không tính vào mẫu số Tiến độ chấm điểm. \\ \hline
+\textbf{TC-02} & Chọn bộ lọc Khóa học $\rightarrow$ Lớp học (IELTS-65 / IELTS-65-K12) $\rightarrow$ Bài đánh giá cụ thể (vd Kiểm tra Giữa kỳ 4 Kỹ năng rồi Thi Cuối kỳ IELTS 6.5 (Chính thức)); sau đó thử lọc 1 lớp chưa có học viên (vd lớp UPCOMING). & Bảng hiện đúng điểm L/S/R/W, Overall, nhãn Đạt chuẩn ($\geq$6.5) / Chưa đạt ($<$6.5) / Chưa chấm và 3 thẻ KPI tính lại khớp bộ lọc. Với lớp trống, hiện Không có dữ liệu bảng điểm khớp bộ lọc., KPI về 0 / 0\% / 0 / 0. \\ \hline
+\textbf{TC-03} & Mở song song F1.5.2 (Admin/GV) và F1.4.4 (GV); chấm hoặc sửa điểm 1 bài nộp nằm trong bộ lọc đang hiển thị ở F1.5.2. & Tab F1.5.2 tự đồng bộ Realtime điểm số, nhãn kết quả và 3 thẻ KPI mà không cần F5. \\ \hline
+\textbf{TC-04} & Đang lọc 1 lớp có cả học viên đã chấm và chưa chấm, bấm Xuất CSV rồi mở bao-cao-bang-diem-lop.csv bằng Excel hoặc Notepad. & Tải về đúng tệp UTF-8 BOM (tiếng Việt có dấu không lỗi font), đủ 9 cột (Học viên, Lớp, Bài đánh giá, Listening, Speaking, Reading, Writing, Overall, Đạt chuẩn), số dòng khớp đúng bảng đang lọc (Chưa chấm ở dòng chưa có điểm). \\ \hline
+\textbf{TC-05} & Bấm Xuất PDF trên báo cáo đang lọc. & Mở hộp thoại xem trước in; thanh nút Xuất CSV/Xuất PDF và khung 3 dropdown bộ lọc tự ẩn (print:hidden), giữ lại tiêu đề, 3 thẻ KPI và bảng điểm sạch đẹp để lưu PDF. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_5_2_tc_01.jpg}{f1.5.2 TC-01}
+\qaimgequal{img_pdf/f1_5_2_tc_02.jpg}{f1.5.2 TC-02}
+\qaimgequal{img_pdf/f1_5_2_tc_03.jpg}{f1.5.2 TC-03}
+\qaimgequal{img_pdf/f1_5_2_tc_04.jpg}{f1.5.2 TC-04}
+\qaimgequal{img_pdf/f1_5_2_tc_05.jpg}{f1.5.2 TC-05}
+
+\clearpage
+\subsubsection*{F1.5.3 — Báo cáo phân bố năng lực 4 kỹ năng (6 TC, 8 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.5.3}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Mở F1.5.3 bằng Admin (0901234001): (a) chọn khóa IELTS-65; (b) trả về Tất cả khóa học rồi tự tick chọn 2 lớp khác khóa (IELTS-65-K12 $\geq$6.5 và BIZ-B2-K05 $\geq$7); (c) lần lượt bấm Bỏ chọn, Chỉ lớp có điểm, Chọn tất cả. & 1 bộ lọc trên cùng đồng bộ cả 4 KPI + 3 Tab: (a) thu hẹp pill \& chọn đúng lớp thuộc IELTS-65; (b) hiện badge Gộp 2 khóa khác chuẩn · Ưu tiên \% đạt chuẩn và \#sample-meta ghi đúng 2 lớp · ... bài đã chấm; (c) Bỏ chọn đưa KPI về -- / 0\% / 0 và cả 3 tab nhắc chọn ít nhất 1 lớp; Chỉ lớp có điểm chỉ giữ lớp đã có bài chấm. \\ \hline
+\textbf{TC-02} & Bấm thẻ KPI Kỹ năng cần ưu tiên trên phạm vi đang lọc (1 ảnh chụp màn hình). & Trong 1 ảnh thể hiện cả 4 thẻ KPI đồng bộ công thức (\% đạt chuẩn $\rightarrow$ độ lệch TB so với chuẩn $\rightarrow$ TB thô, vd Listening (100\%) mạnh nhất và Reading (80\%) cần ưu tiên) lẫn tab Học viên cần hỗ trợ tự mở và bật sẵn đúng chip Reading có học viên dưới chuẩn tương ứng. \\ \hline
+\textbf{TC-03} & Ở tab Tổng quan kỹ năng, lọc riêng lớp IELTS-65-K12 ($\geq$6.5) và để Tất cả bài đã chấm (1 ảnh chụp màn hình); kiểm tra nhanh thêm mục Chỉ bài tập thường xuyên để xác nhận kỹ năng trống không biến thành 0. & 2 thẻ gọn không lặp số liệu: Trái (Năng lực 4 kỹ năng) hiện rõ dải Min--Max xanh dương kèm số hai đầu, kim Trung vị tím kèm TV X.X, thanh/chấm TB + ($\pm$Δ) + n + \% đạt, và vạch đứt nét Chuẩn 6.5. Phải (Phân bố mức điểm) chỉ hiện biểu đồ cột chồng \& bảng đếm 4 khung $<$ 5.0 · 5.0--6.4 · 6.5--7.9 · $\geq$ 8.0. Ở Chỉ bài tập thường xuyên, kỹ năng null hiện Chưa có bài chấm. \\ \hline
+\textbf{TC-04} & Mở tab So sánh theo lớp (Admin 0901234001, tick chọn IELTS-65-K12 và BIZ-B2-K05); sau đó bấm trực tiếp dòng IELTS-65-K12 (đối chiếu nhanh GV 0901234011 chỉ thấy lớp mình phụ trách). & Ma trận chỉ hiện đúng 2 lớp đã tick, mỗi ô điểm có ký hiệu WCAG + độ lệch ($\downarrow$ / $\checkmark$ / $\uparrow$); biểu đồ cột nhóm khớp Tiến độ bài và Hoàn thành (loại trừ DROPPED). Bấm dòng IELTS-65-K12 tự thu về đúng lớp đó trên thanh pill trên cùng, chuyển sang Tổng quan kỹ năng kèm toast Đang xem riêng lớp IELTS-65-K12.. \\ \hline
+\textbf{TC-05} & Ở tab Học viên cần hỗ trợ (đang chọn Tất cả lớp), lần lượt bấm chip Tất cả kỹ năng, Writing, Speaking (đối chiếu nút giữa Admin 0901234001 và GV 0901234011). & Tất cả kỹ năng: hiện 2 lượt (Lê Hoàng Nam -- IELTS-65-K12 Reading: 6.0 (-0.5) và BIZ-B2-K05 Writing: 6.5 (-0.5)). Writing: lọc còn 1 dòng BIZ-B2-K05 kèm viền nhấn đỏ. Speaking: hiện thông báo không có HV dưới chuẩn và khóa nút Gửi nhắc nhở nhóm. Admin chỉ thấy Xem trao đổi; GV thấy Xem bài chấm \& Nhắc nhở 1--1 (mở thẳng F1.4.5). \\ \hline
+\textbf{TC-06} & Ở tab Học viên cần hỗ trợ, bật chip Reading (đúng 1 dòng Lê Hoàng Nam · IELTS-65-K12), bấm Gửi nhắc nhở nhóm: (a) xóa trống tiêu đề/nội dung $\rightarrow$ Gửi ngay; (b) nhập hợp lệ $\rightarrow$ Gửi ngay $\rightarrow$ kiểm tra F1.5.1 của 0987654001. & Khung soạn mở sẵn tiêu đề/nội dung cho 1 học viên: Lê Hoàng Nam. (a) Chặn submit, báo viền đỏ + lỗi inline dưới \#reminder-title / \#reminder-content. (b) Toast xanh Đã gửi nhắc nhở tới 1 học viên., tự đóng khung; phía 0987654001 nhận đúng thông báo GENERAL trong F1.5.1. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_5_3_tc_01a.jpg}{f1.5.3 TC-01a}
+\qaimgequal{img_pdf/f1_5_3_tc_01b.jpg}{f1.5.3 TC-01b}
+\qaimgequal{img_pdf/f1_5_3_tc_01c.jpg}{f1.5.3 TC-01c}
+\qaimgequal{img_pdf/f1_5_3_tc_02.jpg}{f1.5.3 TC-02}
+\qaimgequal{img_pdf/f1_5_3_tc_03.jpg}{f1.5.3 TC-03}
+\qaimgequal{img_pdf/f1_5_3_tc_04.jpg}{f1.5.3 TC-04}
+\qaimgequal{img_pdf/f1_5_3_tc_05.jpg}{f1.5.3 TC-05}
+\qaimgequal{img_pdf/f1_5_3_tc_06.jpg}{f1.5.3 TC-06}
+
+\clearpage
+\subsubsection*{F1.5.4 — Báo cáo cấp phát \& thu hồi chứng chỉ (4 TC, 5 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.5.4}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Đăng nhập Admin (0901234001), mở F1.5.4 ở bộ lọc mặc định (-120 đến +30 ngày). & Hai ô Từ ngày / Đến ngày tự điền khoảng kỳ mặc định (getTermDateDefaults). Bảng xếp ngày cấp mới nhất lên trên, đủ 6 cột (Mã chứng chỉ, Học viên, Khóa học, Ngày cấp, Trạng thái, Lý do thu hồi); 3 thẻ KPI khớp đúng bảng (Tổng = Hiệu lực + Đã thu hồi, \% hiệu lực làm tròn 1 chữ số thập phân). Dòng Hiệu lực hiện -- ở lý do; dòng Đã thu hồi (LEX-2026-FD11-002) hiện đúng lý do thu hồi bắt buộc. \\ \hline
+\textbf{TC-02} & Chỉnh Từ ngày lớn hơn Đến ngày (vd 2026-12-30 và 2026-12-01). & Hiện viền đỏ tại ô Đến ngày và thông báo lỗi inline Ngày bắt đầu phải trước hoặc bằng ngày kết thúc. ngay dưới \#err-cert-date-range; dừng truy vấn báo cáo lỗi. \\ \hline
+\textbf{TC-03} & (a) Thu hẹp khoảng ngày chứa đúng ngày cấp chứng chỉ mẫu (vd 2026-11-26 đến 2026-11-26). (b) Đặt khoảng không có chứng chỉ nào (vd 2026-01-01 đến 2026-01-31). & (a) Chỉ hiện chứng chỉ có issued\_at trong khoảng (tính trọn cuối ngày 23:59:59 UTC), 3 KPI tính lại đúng; (b) hiện dòng Không có chứng chỉ nào trong khoảng thời gian đã chọn. và 3 KPI về 0 / 0\% / 0. \\ \hline
+\textbf{TC-04} & Đối chiếu dữ liệu sau khi cấp/thu hồi từ F1.4.6 (có thể kiểm tra chéo ngay với chứng chỉ LEX-2026-FD11-001 / LEX-2026-FD11-002 hoặc chứng chỉ mới cấp). & Tên học viên và tên khóa trên bảng luôn hiển thị đúng *bản chụp \_snap* lúc cấp; khi thu hồi từ F1.4.6, số lượng Hiệu lực / Đã thu hồi và cột Lý do thu hồi khớp với bản ghi mới (báo cáo lọc theo ngày cấp issued\_at nên chứng chỉ vẫn nằm ở kỳ cấp ban đầu)*. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_5_4_tc_01.jpg}{f1.5.4 TC-01}
+\qaimgequal{img_pdf/f1_5_4_tc_02.jpg}{f1.5.4 TC-02}
+\qaimgequal{img_pdf/f1_5_4_tc_03a.jpg}{f1.5.4 TC-03a}
+\qaimgequal{img_pdf/f1_5_4_tc_03b.jpg}{f1.5.4 TC-03b}
+\qaimgequal{img_pdf/f1_5_4_tc_04.jpg}{f1.5.4 TC-04}
+
+\clearpage
+\subsubsection*{F1.5.5 — Báo cáo hiệu suất giảng dạy (frm019b, frm019c) (4 TC, 4 ảnh)}
+\begin{table}[H]
+\centering
+\caption{Kịch bản kiểm thử thủ công F1.5.5}
+\scriptsize\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{| C{1.5cm} | L{7.0cm} | L{7.1cm} |}
+\hline \textbf{Mã test case} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả mong đợi} \\ \hline
+\textbf{TC-01} & Đăng nhập Admin (0901234001), mở F1.5.5 ở tab mặc định Chấm bài đúng hạn ($\leq$ 5 ngày) (frm019b) với khoảng ngày mặc định (-120 đến +30 ngày). & Chỉ còn 2 tab (không còn Tỷ lệ bài có học liệu). Chỉ xét đề đã hết hạn nộp (due\_at $\leq$ hiện tại) và có $\geq$ 1 bài thực nộp (bỏ qua đề chưa tới hạn và bài IN\_PROGRESS); chỉ tính đúng hạn khi chấm 100\% bài thực nộp với max(graded\_at) $\leq$ due\_at + 5 ngày. Biểu đồ (Chuẩn 100\%) và bảng khớp đúng số đề. \\ \hline
+\textbf{TC-02} & Chuyển sang tab Thời gian giải đáp TB (frm019c). & Hiện đúng số giờ trung bình (t\_GV\_phản\_hồi\_đầu - t\_HV\_đặt\_câu\_hỏi từ T12), số luồng hỏi đáp, biểu đồ cột ngang càng ngắn càng tốt có Ngưỡng 6h (xanh cyan $\leq$ 6 giờ, hổ phách $>$ 6 giờ) và bảng chi tiết từng lớp/GV. \\ \hline
+\textbf{TC-03} & Lọc thử theo Giảng viên (\#f-teacher, vd Trần Thu Hà) kết hợp Lớp học (\#f-class, vd IELTS-65-K12) và chuyển qua cả 2 tab; sau đó thử khoảng ngày rỗng (vd 2026-01-01 đến 2026-01-31). & Cả 2 tab cập nhật đồng bộ đúng phạm vi GV/lớp/ngày; khi không có dữ liệu hiện thông báo rỗng tương ứng và chỉ số về 0\% / 0 giờ. \\ \hline
+\textbf{TC-04} & Chỉnh Từ ngày (\#f-from) lớn hơn Đến ngày (\#f-to, vd 2026-12-30 $>$ 2026-12-01). & Hiện viền đỏ tại ô Đến ngày và thông báo lỗi inline Ngày bắt đầu phải trước hoặc bằng ngày kết thúc. dưới \#err-kpi-date-range; dừng truy vấn báo cáo lỗi. \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.25em}
+\qaimgequal{img_pdf/f1_5_5_tc_01.jpg}{f1.5.5 TC-01}
+\qaimgequal{img_pdf/f1_5_5_tc_02.jpg}{f1.5.5 TC-02}
+\qaimgequal{img_pdf/f1_5_5_tc_03.jpg}{f1.5.5 TC-03}
+\qaimgequal{img_pdf/f1_5_5_tc_04.jpg}{f1.5.5 TC-04}
+
+\clearpage
+\subsection{Kiểm thử tự động và thống kê bộ test}\label{sec:auto_test}
+
+Ngoài 20 bảng kịch bản kiểm thử thủ công ở Mục~\ref{sec:manual_qa}, dự án duy trì bộ kiểm thử tự động chạy trực tiếp trên \textbf{Node.js Test Runner} gốc (\texttt{node --test tests/unit/domainAndServices.test.js tests/integration/academicFlows.test.js}), hoàn toàn cô lập khỏi CSDL thật nhờ tầng giả lập \texttt{MockDataStore}, \texttt{MockUnitOfWork} và \textit{mocked-fetch}. Kết quả chạy thực tế ngày 29/12/2026 đạt \textbf{57/57 ca PASS (0 lỗi, 0 bỏ qua, 593,5 ms)}, tổng hợp tại Bảng~\ref{tab:autotest_sum}.
+
+\begin{table}[H]
+\centering
+\caption{Thống kê tổng hợp bộ kiểm thử tự động (Node.js Test Runner)}\label{tab:autotest_sum}
+\small\setstretch{1.06}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{| L{4.2cm} | L{6.2cm} | C{1.5cm} | C{1.3cm} | C{1.3cm} |}
+\hline
+\textbf{Nhóm kiểm thử} & \textbf{Tệp kiểm thử} & \textbf{Tổng ca} & \textbf{PASS} & \textbf{FAIL} \\ \hline
+Unit Test (\texttt{UT-01--UT-24}) & \texttt{tests/unit/domainAndServices.test.js} & 24 & 24 & 0 \\ \hline
+Integration Test (\texttt{IT-01--IT-33}) & \texttt{tests/integration/academicFlows.test.js} & 33 & 33 & 0 \\ \hline
+\multicolumn{2}{|r|}{\textbf{Tổng cộng (thời gian chạy: 593,5 ms)}} & \textbf{57} & \textbf{57} & \textbf{0} \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Danh mục 24 Unit Test (\texttt{UT-01--UT-24}) cô lập tầng Domain, BLL, Adapter \& Observer}\label{tab:ut_list}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\setstretch{1.04}
+\fontsize{7.4}{8.8}\selectfont
+\begin{tabular}{| C{1.15cm} | L{13.5cm} | C{1.25cm} |}
+\hline
+\textbf{Mã} & \textbf{Mục tiêu kiểm thử} & \textbf{Kết quả} \\ \hline
+UT-01 & \texttt{BaseUser} ngăn khởi tạo trực tiếp; đa hình LSP cho \texttt{Admin}/\texttt{Teacher}/\texttt{Student}. & PASS \\ \hline
+UT-02 & Tài khoản \texttt{LOCKED} bị vô hiệu mọi quyền và bị từ chối khi \texttt{assertActive()}. & PASS \\ \hline
+UT-03 & \texttt{Course} kiểm biên \texttt{minScore} 0..10 và chặn sửa khi ở trạng thái \texttt{ARCHIVED}. & PASS \\ \hline
+UT-04 & \texttt{LmsClass} kiểm ngày khai giảng $\leq$ ngày kết thúc và chặn \texttt{CLOSED $\rightarrow$ UPCOMING}. & PASS \\ \hline
+UT-05 & \texttt{Enrollment} chặn chuyển \texttt{COMPLETED $\rightarrow$ DROPPED} và ghi nhận \texttt{completedAt}. & PASS \\ \hline
+UT-06 & \texttt{Submission} State Machine khóa nộp đè trạng thái kết thúc, chặn nộp rỗng \& quá hạn. & PASS \\ \hline
+UT-07 & \texttt{AssessmentResult} tính điểm trung bình các kỹ năng hợp lệ và tăng \texttt{revisionCount}. & PASS \\ \hline
+UT-08 & \texttt{Certificate} khóa cứng dữ liệu \texttt{*\_snap} và bắt buộc nhập lý do khi thu hồi. & PASS \\ \hline
+UT-09 & Tầng DAL thực thi đúng chế độ bảo vệ dữ liệu \texttt{2--2--8--2} (CRU, CR Append-only, CRUD). & PASS \\ \hline
+UT-10 & GoF Adapter (\texttt{SupabaseJsonAdapter}, \texttt{CamelCaseDtoAdapter}) về cùng thực thể \texttt{Course}. & PASS \\ \hline
+UT-11 & GoF Observer (\texttt{LmsEventBus}) phát bất đồng bộ tuần tự và hỗ trợ \texttt{detach()}. & PASS \\ \hline
+UT-12 & \texttt{AuthService} đăng nhập SĐT (\texttt{+84}/\texttt{0}), MK băm, phiên 120p và đồng bộ email khi đổi SĐT. & PASS \\ \hline
+UT-13 & \texttt{UserService} kiểm RBAC Admin, trùng SĐT, đồng bộ email và chặn Admin tự khóa mình. & PASS \\ \hline
+UT-14 & \texttt{AcademicService} chặn mở lớp từ khóa \texttt{ARCHIVED} và chặn gán người không phải GV. & PASS \\ \hline
+UT-15 & \texttt{BaseUser.generateStructuredGmail} chuẩn hóa dấu tiếng Việt, đ/Đ và chống trùng email. & PASS \\ \hline
+UT-16 & \texttt{Assessment} ràng buộc \texttt{isFinalExam}, \texttt{maxViolations} 1..10 và 1 cuối kỳ/lớp. & PASS \\ \hline
+UT-17 & \texttt{NotificationService.canDelete} kiểm quyền RLS (HV nhận, GV gửi, Admin toàn bộ). & PASS \\ \hline
+UT-18 & \texttt{ReportService.formatCsvUtf8Bom} sinh BOM UTF-8 và thoát dấu ngoặc kép RFC 4180. & PASS \\ \hline
+UT-19 & \texttt{svgCharts} dựng biểu đồ SVG an toàn XSS và xử lý dữ liệu rỗng. & PASS \\ \hline
+UT-20 & \texttt{APP\_CONFIG} \texttt{deepFreeze}, khóa lưu trữ v2, \texttt{createAppContainer(null)}, \texttt{markAccessed()}. & PASS \\ \hline
+UT-21 & Kiểm tra biên \texttt{AssessmentResult}, \texttt{Course.minScore}, \texttt{CamelCaseDtoAdapter} 14 bảng, \texttt{initialData}. & PASS \\ \hline
+UT-22 & Kiểm chứng khoảng trống nghiệp vụ liên thực thể ở tầng miền và dịch vụ (F12--F14, F25--F33). & PASS \\ \hline
+UT-23 & Rào chắn bất biến miền và mẫu thiết kế GoF (F15--F19, F21--F22, F37, F39). & PASS \\ \hline
+UT-24 & \texttt{parseSchedule} / \texttt{formatSchedule} / \texttt{formatScheduleDisplay} chuẩn hóa lịch học từng thứ. & PASS \\ \hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{table}[H]
+\centering
+\caption{Danh mục 33 ca Integration Test (\texttt{IT-01--IT-33}) kiểm thử luồng tích hợp, ACID, RBAC \& MFA}\label{tab:it_list}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\setstretch{1.04}
+\fontsize{7.4}{8.8}\selectfont
+\begin{tabular}{| C{1.15cm} | L{13.5cm} | C{1.25cm} |}
+\hline
+\textbf{Mã} & \textbf{Mục tiêu kiểm thử} & \textbf{Kết quả} \\ \hline
+IT-01 & Khởi tạo Container nạp đủ $\geq$60 bản ghi trên 14 bảng 3NF (thực tế 87 dòng Mock). & PASS \\ \hline
+IT-02 & \texttt{F1.2.3} ghi danh đa bảng ACID tạo \texttt{T04} và phát thông báo \texttt{C*} vào \texttt{T14} qua Observer. & PASS \\ \hline
+IT-03 & \texttt{MockUnitOfWork} Rollback trọn vẹn \texttt{T04} khi Observer ném lỗi giữa giao dịch. & PASS \\ \hline
+IT-04 & RBAC End-to-End chặn GV/HV gọi nghiệp vụ Admin và bảo vệ chế độ \texttt{2--2--8--2}. & PASS \\ \hline
+IT-05 & \texttt{F1.1.1/F1.1.3} đăng nhập $\rightarrow$ sửa hồ sơ $\rightarrow$ đổi MK $\rightarrow$ lưu bền qua lần tải lại. & PASS \\ \hline
+IT-06 & \texttt{F1.3.1} xóa có điều kiện bài học (\texttt{T05}) kèm CASCADE \texttt{T06} và khóa xóa khi có \texttt{T07}. & PASS \\ \hline
+IT-07 & \texttt{F1.4.3--F1.4.5} phòng thi vượt ngưỡng tự nộp (\texttt{T10}), chấm Speaking + \texttt{C*}, hỏi đáp \texttt{T12}. & PASS \\ \hline
+IT-08 & \texttt{F1.4.6} chứng chỉ Snapshot chỉ Admin xét cấp/thu hồi theo điểm thi cuối kỳ duy nhất. & PASS \\ \hline
+IT-09 & \texttt{F1.5.5} báo cáo giám sát giảng dạy tính đúng \texttt{frm019b} (+5 ngày) và \texttt{frm019c}. & PASS \\ \hline
+IT-10 & \texttt{F1.5.1} chính sách xóa \texttt{T14} và \texttt{F1.1.2} sinh định danh chuẩn Supabase tự động. & PASS \\ \hline
+IT-11 & Thông báo đã có điểm (\texttt{GRADED}) điều hướng đúng sang luồng hỏi đáp \texttt{F1.4.5} (\texttt{resultId}). & PASS \\ \hline
+IT-12 & Đồng bộ Mock giữa 2 tab mở đồng thời khi gửi thông báo \texttt{T14} và tin nhắn \texttt{T12}. & PASS \\ \hline
+IT-13 & Nested Transaction Savepoint chỉ hoàn tác nhánh con lỗi và hoãn lưu tới commit ngoài cùng. & PASS \\ \hline
+IT-14 & Composition Root hỗ trợ mode \texttt{supabase} và báo lỗi rõ khi thiếu hoặc sai cấu hình. & PASS \\ \hline
+IT-15 & Ma trận \texttt{2--2--8--2}, trùng ID, khóa snapshot, seed chứng chỉ, thông báo thu hồi \& \texttt{resetToSeed()}. & PASS \\ \hline
+IT-16 & Adapter lọc \texttt{password\_hash}/ID phi-UUID, RPC Mapper chuẩn hóa tên trường, gọi \texttt{manage-users}. & PASS \\ \hline
+IT-17 & BLL mode \texttt{supabase} đi qua RPC/Edge Function và không ghi trùng thông báo \texttt{T14}. & PASS \\ \hline
+IT-18 & Storage Client \& \texttt{storageHelper} tải nhị phân, ký URL riêng tư, xóa tệp đúng RLS. & PASS \\ \hline
+IT-19 & \texttt{F1.5.3} thống kê mô tả 4 kỹ năng, loại điểm \texttt{null}, lọc lớp/đề, HV cần hỗ trợ \& SVG. & PASS \\ \hline
+IT-20 & \texttt{SupabaseClient} làm mới JWT (chống trùng), ánh xạ lỗi Việt, \texttt{scope=local}, \texttt{session\_not\_found}. & PASS \\ \hline
+IT-21 & \texttt{F1.1.2} Admin đặt lại MK tài khoản khác (Mock + \texttt{manage-users}), RBAC \& tự bảo vệ. & PASS \\ \hline
+IT-22 & \texttt{F1.2.1} \texttt{listCourses} lọc khóa \texttt{ARCHIVED} theo lịch sử dạy/học của GV \& HV. & PASS \\ \hline
+IT-23 & \texttt{SupabaseRealtimeClient} Phoenix Channels: \texttt{phx\_join}, xoay JWT, nhận thay đổi \& ngắt sạch. & PASS \\ \hline
+IT-24 & \texttt{F1.3.1} bài mới mặc định bản nháp, chặn trùng \texttt{orderIndex} và \texttt{reorderLesson} 1..N. & PASS \\ \hline
+IT-25 & BLL \texttt{insert()} trả về bản ghi kèm UUID thật từ kho dữ liệu (tránh lỗi xóa học liệu). & PASS \\ \hline
+IT-26 & \texttt{F1.3.3} \texttt{getClassProgressReport} theo nhịp thời gian và cảnh báo ngưng tương tác. & PASS \\ \hline
+IT-27 & \texttt{F1.4.1} \texttt{Assessment.attachmentUrl} lưu/gỡ tệp qua Adapter và chặn giao thức nguy hiểm. & PASS \\ \hline
+IT-28 & \texttt{F1.4.1--F1.4.3} chia phần tùy chọn theo kỹ năng (\texttt{splitBySkills}) trong \texttt{rubric\_json}. & PASS \\ \hline
+IT-29 & \texttt{F1.4.2 TC-05} lưu bản nháp giữ trạng thái \texttt{IN\_PROGRESS} và cho phép sửa lại. & PASS \\ \hline
+IT-30 & \texttt{F1.5.3} gửi nhắc nhở nhóm có chọn lọc và dựng biểu đồ \texttt{renderBulletRangeChartSvg}. & PASS \\ \hline
+IT-31 & \texttt{F1.5.3} lọc thống nhất nhiều lớp tùy ý (\texttt{classIds}) trên KPI, bảng lớp \& danh sách hỗ trợ. & PASS \\ \hline
+IT-32 & \texttt{F1.5.3} đồng bộ xếp hạng Kỹ năng mạnh nhất/ưu tiên (\% đạt $\rightarrow$ \texttt{avgGap} $\rightarrow$ TB thô). & PASS \\ \hline
+IT-33 & \texttt{F1.1.1/F1.1.3} công tắc TOTP MFA riêng cho Admin (Mock + Supabase \texttt{SVGo}/\texttt{viewBox}). & PASS \\ \hline
+\end{tabular}
+\end{table}
+
+\vspace{0.45em}
+\noindent\textbf{Kiểm chứng tiêm lỗi (Fault-Injection):} Ba phép biến đổi trực tiếp kiểm tra độ nhạy của bộ test gồm: (1) tạm tắt bước khôi phục bản chụp trong \texttt{MockUnitOfWork.js} khiến \texttt{IT-03} và \texttt{IT-13} chuyển FAIL; (2) bỏ kiểm tra \texttt{role === 'ADMIN'} trong \texttt{UserService.js} khiến \texttt{UT-13}, \texttt{IT-04} và \texttt{IT-21} chuyển FAIL; (3) sửa điều kiện so sánh \texttt{minScore} hoặc ngưỡng vi phạm từ \texttt{>=} sang \texttt{>} khiến \texttt{UT-03}, \texttt{UT-16} và \texttt{IT-08} chuyển FAIL. Báo cáo không kèm minh chứng IDE Debugging.
+
+\clearpage
+\subsection{Đóng gói và hướng dẫn chạy thử}\label{sec:run}
+
+Do ứng dụng sử dụng hoàn toàn HTML5, tệp CSS tĩnh thuần \texttt{assets/lexisedu.css} và JavaScript ES Modules gốc (không cần \texttt{npm install} hay bước đóng gói bundler), việc chạy thử cục bộ thực hiện trong dưới 2 phút: giải nén thư mục \texttt{web/LTHDT/}, khởi chạy máy chủ tệp tĩnh bằng VS Code Live Server (\texttt{http://127.0.0.1:5500/}) hoặc lệnh \texttt{python -m http.server 5500}, rồi mở \texttt{index.html} trên trình duyệt.
+
+\begin{table}[H]
+\centering
+\caption{Tài khoản dùng để chạy thử trực tuyến trên \texttt{lexisLMS SA}}\small
+\begin{tabular}{| L{3.2cm} | C{2.4cm} | C{2.6cm} | L{7.0cm} |}
+\hline
+\textbf{Vai trò} & \textbf{Số điện thoại} & \textbf{Mật khẩu} & \textbf{Phạm vi kiểm thử chính} \\ \hline
+Admin (Quản trị viên) & \texttt{0901234001} & \texttt{Lexis@123456} & Quản lý tài khoản, khóa/lớp/ghi danh, chứng chỉ, 4 báo cáo, công tắc TOTP MFA. \\ \hline
+Giảng viên & \texttt{0901234011} & \texttt{Lexis@123456} & Biên soạn bài học/học liệu, giao bài/đề thi, chấm 4 kỹ năng, hỏi đáp, báo cáo lớp. \\ \hline
+Học viên & \texttt{0987654001} & \texttt{Lexis@123456} & Học bài, nộp bài tập, phòng thi giám sát, xem điểm, hỏi đáp, chứng chỉ cá nhân. \\ \hline
+Học viên QA (\textit{QA Profile Ok}) & \texttt{0999000113} & \texttt{12345678} & Tài khoản phụ phục vụ kiểm thử hồ sơ, nhận thông báo lớp và đối chiếu đa học viên. \\ \hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,83 @@
+\section{Khảo sát}
+
+\subsection{Bài toán và mô hình 4W + 1H}\label{sec:4w1h}
+
+Tại các trung tâm tiếng Anh quy mô vừa và nhỏ, việc quản lý đào tạo thường bị phân mảnh giữa bảng tính Excel, nhóm chat mạng xã hội và nhiều công cụ lưu trữ rời rạc. Giáo viên khó theo dõi tiến độ học liệu thực tế theo nhịp lớp, chấm điểm 4 kỹ năng (Listening, Speaking, Reading, Writing) thiếu cấu trúc trọng số linh hoạt, việc thi trực tuyến không có nhật ký vi phạm rõ ràng, còn người quản lý không có dữ liệu tức thời để giám sát tỷ lệ chấm bài đúng hạn và tốc độ giải đáp thắc mắc sau chấm.
+
+Để định vị bài toán gọn rõ trước khi khảo sát pháp lý và so sánh các nền tảng LMS sẵn có, Bảng~\ref{tab:4w1h} tóm tắt dự án \textbf{LexisEdu LMS} theo mô hình 4W + 1H.
+
+\begin{table}[H]
+\centering
+\caption{Định vị bài toán LexisEdu LMS theo mô hình 4W + 1H}\label{tab:4w1h}
+\small
+\begin{tabular}{| L{3.2cm} | L{12.1cm} |}
+\hline
+\textbf{Thành phần} & \textbf{Nội dung phân tích} \\
+\hline
+\textbf{WHAT} (Xây dựng cái gì?) & Hệ thống quản lý học tập (LMS) chạy trên trình duyệt web, tinh gọn và chuyên biệt cho trung tâm tiếng Anh: quản lý khóa/lớp/ghi danh, học liệu số và tiến độ, giao bài tập và phòng thi giám sát trực tuyến, chấm điểm theo Rubric 4 kỹ năng, hỏi đáp 1--1 sau trả kết quả, cấp chứng chỉ Snapshot bất biến và báo cáo giám sát giảng dạy. \\
+\hline
+\textbf{WHY} (Vì sao phải xây dựng?) & Cơ sở pháp lý giáo dục thường xuyên (Điều 2 Thông tư 21/2018/TT-BGDĐT và Điều 42 Nghị định 125/2024/NĐ-CP) đặt ra yêu cầu chuẩn hóa vận hành trực tuyến theo Thông tư 09/2021/TT-BGDĐT. Trong thực tế, các LMS mã nguồn mở quy mô lớn có giao diện nặng nề, cấu hình phức tạp nhưng vẫn thiếu luồng chấm Rubric 4 kỹ năng gắn kèm ghi âm Speaking và bộ chỉ số giám sát giảng dạy ngắn gọn cho trung tâm ngoại ngữ. \\
+\hline
+\textbf{WHO} (Ai sử dụng hệ thống?) & Ba nhóm tác nhân chính gồm \textbf{Quản trị viên (Admin)} phụ trách tài khoản, khóa học, lớp học, ghi danh, chứng chỉ và báo cáo giám sát; \textbf{Giảng viên} phụ trách học liệu, giao bài/đề thi, chấm điểm, giải đáp và theo dõi lớp mình dạy; \textbf{Học viên} khai thác bài học, làm bài tập, thi trực tuyến, xem kết quả, hỏi đáp và tra cứu chứng chỉ cá nhân. \\
+\hline
+\textbf{WHERE \& WHEN} (Phạm vi không gian, thời gian) & Vận hành 24/7 trên mọi trình duyệt web hiện đại (máy tính và thiết bị di động) thông qua nền tảng đám mây Supabase Cloud; dữ liệu đồng bộ tức thời giữa nhiều tab và nhiều thiết bị. \\
+\hline
+\textbf{HOW} (Thực hiện bằng cách nào?) & Khảo sát 12 tiêu chí từ Thông tư 09/2021 để so sánh 3 nền tảng LMS (Forma LMS, Moodle, Sakai), xác định phạm vi tinh gọn phù hợp môn học, sau đó phân tích thiết kế hướng đối tượng 3 tầng trên nền HTML/CSS/JavaScript ES Modules kết hợp PostgreSQL (RLS), hai mẫu thiết kế \textit{Adapter} và \textit{Observer}, cùng bộ kiểm thử thủ công có minh chứng ảnh chụp. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Cơ sở pháp lý và so sánh nền tảng LMS}\label{sec:legal_compare}
+
+Phần này trình bày bảng khảo sát 12 tiêu chí dựa trên Thông tư 09/2021/TT-BGDĐT để so sánh ba nền tảng LMS phổ biến là \textbf{Forma LMS 4.1.45}, \textbf{Moodle 5.3} và \textbf{Sakai 28}. Quy ước thang điểm: \textbf{1} = Đầy đủ; \textbf{0.5} = Một phần; \textbf{0} = Chưa đáp ứng.
+
+\begin{table}[H]
+\centering
+\caption{Khảo sát Forma LMS 4.1.45 -- Moodle 5.3 -- Sakai 28 theo 12 tiêu chí (TT 09/2021)}\label{tab:canva_compare}
+\scriptsize
+\begin{tabular}{| C{0.92cm} | L{1.8cm} | L{4.45cm} | C{1.05cm} | C{0.92cm} | C{0.92cm} | L{3.35cm} |}
+\hline
+\textbf{STT} & \textbf{Căn cứ (TT 09)} & \textbf{Tiêu chí đánh giá (Dựa theo thông tư 09/2021/TT-BGDĐT)} & \textbf{Forma LMS 4.1.45} & \textbf{Moodle 5.3} & \textbf{Sakai 28} & \textbf{Ghi chú} \\
+\hline
+1 & Đ.6 (K.1, K.2) & Kiểm tra, đánh giá thường xuyên và kiểm tra, đánh giá định kỳ kết quả học tập trực tuyến của học sinh bảo đảm chính xác, công bằng, khách quan, trung thực & 0.5 & 1 & 1 & FormaLMS thiếu cơ chế chống gian lận \\
+\hline
+2 & Đ.8 (K.1.b,d; K.2) & Bảo quản và lưu trữ dữ liệu về quá trình dạy học trực tuyến trên hệ thống dạy học trực tuyến; hồ sơ kiểm tra, đánh giá quá trình và kết quả học tập của học sinh & 0 & 1 & 1 & FormaLMS không có chức năng backup để lưu trữ dữ liệu về khóa học \\
+\hline
+3 & Đ.9 (K.2.a -- ý 1) & Giúp giáo viên tổ chức lưu trữ, chuyển tải học liệu dạy học trực tuyến tới học sinh & 1 & 1 & 1 & Tất cả các nền tảng đều cho phép tải lên học liệu cần thiết \\
+\hline
+4 & Đ.9 (K.2.a -- ý 2) & Giúp giáo viên giao nhiệm vụ học tập và kiểm tra, đánh giá kết quả học tập của học sinh & 0.5 & 1 & 1 & FormaLMS không có chức năng Assignment để giao bài tập \\
+\hline
+5 & Đ.9 (K.2.a -- ý 3) & Giúp giáo viên theo dõi và hỗ trợ học sinh khai thác nội dung học tập từ học liệu dạy học trực tuyến & 1 & 1 & 1 & Activity completion, Modules progression, Learning path. \\
+\hline
+6 & Đ.9 (K.2.a -- ý 4) & Giúp giáo viên tư vấn, hỗ trợ, trả lời câu hỏi và giải đáp thắc mắc của học sinh & 0.5 & 1 & 1 & FormaLMS có diễn đàn và trao đổi 1-1 nhưng không thể trao đổi ngay bên dưới học liệu hoặc kết quả \\
+\hline
+7 & Đ.9 (K.2.b -- ý 1) & Cho phép học sinh truy cập, khai thác nội dung học tập từ học liệu dạy học trực tuyến & 0.5 & 1 & 1 & FormaLMS thiếu trình phát đa phương tiện tương tác nội tuyến \\
+\hline
+8 & Đ.9 (K.2.b -- ý 2) & Cho phép học sinh thực hiện các hoạt động học tập và kiểm tra, đánh giá theo yêu cầu của giáo viên & 0.5 & 1 & 1 & FormaLMS không có chức năng Assignment để giao bài tập \\
+\hline
+9 & Đ.9 (K.2.b -- ý 3) & Cho phép học sinh đặt câu hỏi và trả lời câu hỏi đối với giáo viên và các học sinh khác trong cùng không gian học tập & 0.5 & 1 & 1 & FormaLMS có diễn đàn và trao đổi 1-1 nhưng không thể trao đổi ngay bên dưới học liệu hoặc kết quả \\
+\hline
+10 & Đ.9 (K.2.c -- ý 1, 2) & Cho phép cơ sở giáo dục phổ thông quản lý hồ sơ, tiến trình học tập, kết quả học tập của học sinh và các hoạt động dạy của giáo viên & 1 & 1 & 0.5 & Sakai thiếu trình tạo báo cáo tổng hợp nhiều lớp \\
+\hline
+11 & Đ.9 (K.2.c -- ý 3) & Hỗ trợ quản lý các thông tin khác theo yêu cầu cơ sở giáo dục phổ thông và cơ quan quản lý giáo dục ở địa phương & 1 & 1 & 0.5 & Sakai thiếu tùy biến trường dữ liệu động trên giao diện quản trị \\
+\hline
+12 & Đ.10 (K.2); Đ.4.3 & Có giải pháp bảo đảm an toàn thông tin, các quy định về dữ liệu và bảo mật thông tin cá nhân theo quy định khi tổ chức dạy học trực tuyến & 0.5 & 1 & 0.5 & FormaLMS và Sakai không có MFA \\
+\hline
+\textbf{TỔNG} & ISO/IEC 25023 & Tổng số tiêu chí đáp ứng / 12 tiêu chí tối thiểu theo Thông tư 09/2021/TT-BGDĐT & 7.5/12 & 12/12 & 10.5/12 & Forma 4.1.45: 7.5/12 (62,5\%); Moodle 5.3: 12/12 (100\%); Sakai 28: 10.5/12 (87,5\%). \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Phạm vi dự án}\label{sec:scope}
+
+Vì thực hiện trong khuôn khổ một học phần đơn lẻ theo nhóm một người, dự án \textbf{LexisEdu LMS} không tham vọng tái tạo đầy đủ toàn bộ hệ sinh thái như Moodle mà chủ động thu hẹp phạm vi, chỉ đảm bảo chắc chắn những nghiệp vụ cốt lõi phục vụ dạy và học tiếng Anh trực tuyến. Những hạng mục chủ động đặt ngoài phạm vi và lý do cụ thể gồm:
+
+Thứ nhất, \textbf{cơ chế sao lưu và lưu trữ dài hạn theo lịch} (Tiêu chí 2 của Thông tư 09/2021) nằm ngoài phạm vi cài đặt vì việc vận hành bản sao lưu tự động, phục hồi theo mốc thời gian và lưu bền vững đòi hỏi hạ tầng vận hành chuyên biệt và gói dịch vụ trả phí.
+
+Thứ hai, \textbf{diễn đàn trao đổi chéo giữa các học viên} (Tiêu chí 9) được lược bỏ để tránh phát sinh thêm nghiệp vụ và lưu trữ tin nhắn.
+
+Thứ ba, \textbf{trình tạo biểu mẫu và trường dữ liệu động} (Tiêu chí 11) không được xây dựng vì kiến trúc động kiểu tùy biến làm tăng mạnh độ phức tạp của cơ sở dữ liệu.
+
+Thứ tư, \textbf{giám sát phòng thi trực tuyến}, hệ thống chỉ dừng ở nhật ký sự kiện trên trình duyệt (rời tab, mất tiêu điểm cửa sổ, thoát toàn màn hình), chủ động không tích hợp quay camera, nhận diện khuôn mặt hay theo dõi bằng trí tuệ nhân tạo vì không đủ thời gian.
+
+Cuối cùng, \textbf{giám sát chất lượng giảng dạy}, trang web chỉ tạm thời lấy một vài chỉ số nổi bật làm ví dụ minh họa để làm chức năng thống kê; đồng thời ở chức năng \textbf{thông báo}, hệ thống tạm giữ mô hình lưu trữ phẳng và xóa trực tiếp thay vì tách bảng người nhận hay xóa mềm hai chiều.

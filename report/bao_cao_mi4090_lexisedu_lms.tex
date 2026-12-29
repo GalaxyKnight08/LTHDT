@@ -1,0 +1,395 @@
+% !TEX program = xelatex
+% Báo cáo Bài tập lớn cuối kỳ — Lập trình hướng đối tượng (MI4090)
+% Đề tài: LexisEdu LMS — Hệ thống Quản lý Học tập Trung tâm Tiếng Anh
+% Sinh viên: Dương Tất Trung — MSSV: 202419107 (Nhóm 01 người)
+
+\documentclass[11pt,a4paper]{article}
+
+% ==================== NGÔN NGỮ & PHÔNG CHỮ (XeLaTeX) ====================
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont{Times New Roman}
+
+% ==================== BỐ CỤC TRANG (CHUẨN IN ẤN ĐHBK, THỤT ĐẦU DÒNG) ====================
+\usepackage[top=2.1cm,bottom=2.0cm,left=2.1cm,right=1.9cm,headheight=20pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage{indentfirst}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.22}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{0.30em}
+\setlength{\emergencystretch}{2.5em}
+\tolerance=1200
+
+% Chống dòng mồ côi / góa phụ
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\predisplaypenalty=10000
+
+% ==================== MÀU SẮC (TRANG BÌA ĐHBK + NỘI DUNG THUẦN ĐEN TRẮNG) ====================
+\usepackage{xcolor}
+\definecolor{WarnRed}{HTML}{B91C1C}
+\definecolor{HustNavy}{HTML}{000080}
+\definecolor{HustBlue}{HTML}{1F4E79}
+
+% ==================== BẢNG, HÌNH, CODE & SƠ ĐỒ ====================
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+
+% Liên kết nội bộ (thuần đen, nền trắng)
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,
+  pdftitle={Báo cáo MI4090 - LexisEdu LMS},
+  pdfauthor={Dương Tất Trung - 202419107}]{hyperref}
+
+% ==================== NÉN DANH SÁCH TOÀN CỤC ====================
+\setlist[itemize]{nosep,leftmargin=*,topsep=2pt,partopsep=0pt}
+\setlist[enumerate]{nosep,leftmargin=*,topsep=2pt,partopsep=0pt}
+
+% ==================== KIỂU TIÊU ĐỀ (THUẦN CHỮ ĐEN) ====================
+\titleformat{\section}
+  {\Large\bfseries\color{black}}
+  {\thesection.}{0.5em}{}
+  [\vspace{0.15em}{\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{1.15em}{0.5em}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{black}}
+  {\thesubsection.}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{0.85em}{0.32em}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{black}}
+  {\thesubsubsection.}{0.4em}{}
+\titlespacing*{\subsubsection}{0pt}{0.55em}{0.2em}
+
+% ==================== HEADER & FOOTER ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small MI4090 --- Lập trình hướng đối tượng \textbar{} LexisEdu LMS}
+\fancyhead[R]{\small Dương Tất Trung (202419107)}
+\fancyfoot[L]{\small Đại học Bách khoa Hà Nội --- Khoa Toán -- Tin}
+\fancyfoot[R]{\small Trang \thepage{} / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==================== KHUNG CHÚ Ý / HẠN CHẾ (CHỮ ĐỎ, VIỀN ĐỎ, NỀN TRẮNG) ====================
+\newsavebox{\chuybox}
+\newenvironment{chuy}[1][Chú ý]{%
+  \begin{lrbox}{\chuybox}%
+  \begin{minipage}{\dimexpr\textwidth-20pt\relax}%
+  \setlength{\parindent}{0pt}\setlength{\parskip}{0.25em}\setstretch{1.15}%
+  \small\color{WarnRed}\textbf{#1:} %
+}{%
+  \end{minipage}%
+  \end{lrbox}%
+  \par\vspace{0.45em}%
+  \noindent\begingroup\fboxrule=0.8pt\fboxsep=8pt%
+  \color{WarnRed}\fbox{\usebox{\chuybox}}\endgroup%
+  \color{black}\par\vspace{0.45em}%
+}
+\newcommand{\rednote}[1]{\textcolor{WarnRed}{\textbf{#1}}}
+
+% ==================== CẤU HÌNH CODE (ĐEN TRẮNG, KHUNG ĐEN) ====================
+\lstdefinelanguage{JavaScript}{
+  keywords={break,case,catch,class,const,continue,default,delete,do,else,export,extends,false,finally,for,from,function,get,if,import,in,instanceof,let,new,null,of,return,set,static,super,switch,this,throw,true,typeof,undefined,var,void,while,async,await},
+  keywordstyle=\bfseries,
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\itshape,
+  stringstyle=\ttfamily,
+  morestring=[b]',
+  morestring=[b]",
+  morestring=[b]`
+}
+\lstdefinelanguage{SQLx}{
+  keywords={create,or,replace,function,returns,boolean,language,sql,stable,security,definer,set,search_path,as,select,from,where,and,not,exists,coalesce,on,insert,into,values,update,delete,begin,end,if,then,else,return,for},
+  sensitive=false,
+  keywordstyle=\bfseries,
+  comment=[l]{--},
+  commentstyle=\itshape
+}
+\lstset{
+  basicstyle=\footnotesize\color{black},
+  columns=fullflexible,
+  keepspaces=true,
+  escapeinside={(*@}{@*)},
+  backgroundcolor=\color{white},
+  frame=single,
+  rulecolor=\color{black},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  tabsize=2,
+  numbers=left,
+  numberstyle=\tiny\color{black},
+  numbersep=6pt,
+  xleftmargin=12pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b
+}
+
+% ==================== TÙY BIẾN CAPTION & BẢNG KẺ TRẮNG KHUNG ĐEN ====================
+\captionsetup{font={small},labelfont={bf},skip=4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\arrayrulewidth}{0.45pt}
+\setlength{\fboxrule}{0.4pt}
+\setlength{\fboxsep}{0pt}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình vẽ và sơ đồ}
+\renewcommand{\listtablename}{Danh mục bảng biểu}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+% ==================== KHAI BÁO KHUNG ẢNH KIỂM THỬ (ĐỒNG KÍCH THƯỚC 11,2×7,0 cm, KHÔNG TÁCH CAPTION, TỐI ĐA 3/TRANG) ====================
+\newcommand{\qaimgequal}[2]{%
+  \noindent\parbox{\textwidth}{%
+    \centering
+    \fbox{\includegraphics[width=11.2cm,height=7.0cm,keepaspectratio]{#1}}\par
+    \vspace{2pt}%
+    {\scriptsize\textbf{#2}}\par
+  }\par\vspace{0.34cm}%
+}
+
+\begin{document}
+
+% ==================== TRANG BÌA (MẪU ĐHBK KHUNG XANH ĐÔI) ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  % Khung đôi xanh đậm
+  \draw[HustNavy,line width=3.2pt]
+    ([xshift=1.08cm,yshift=-1.08cm]current page.north west)
+    rectangle ([xshift=-1.08cm,yshift=1.08cm]current page.south east);
+  \draw[HustNavy,line width=0.8pt]
+    ([xshift=1.24cm,yshift=-1.24cm]current page.north west)
+    rectangle ([xshift=-1.24cm,yshift=1.24cm]current page.south east);
+
+  % Họa tiết ô vuông góc lồng nhau (4 góc)
+  \foreach \corner/\sx/\sy in {north west/1/-1, north east/-1/-1, south west/1/1, south east/-1/1} {
+    \draw[HustNavy,line width=0.9pt]
+      ([xshift=\sx*0.92cm,yshift=\sy*0.92cm]current page.\corner)
+      rectangle ([xshift=\sx*1.48cm,yshift=\sy*1.48cm]current page.\corner);
+    \draw[HustNavy,line width=0.7pt]
+      ([xshift=\sx*0.92cm,yshift=\sy*1.08cm]current page.\corner) --
+      ([xshift=\sx*1.48cm,yshift=\sy*1.08cm]current page.\corner);
+    \draw[HustNavy,line width=0.7pt]
+      ([xshift=\sx*1.08cm,yshift=\sy*0.92cm]current page.\corner) --
+      ([xshift=\sx*1.08cm,yshift=\sy*1.48cm]current page.\corner);
+    \draw[HustNavy,line width=0.7pt]
+      ([xshift=\sx*1.24cm,yshift=\sy*0.92cm]current page.\corner) --
+      ([xshift=\sx*1.24cm,yshift=\sy*1.48cm]current page.\corner);
+    \draw[HustNavy,line width=0.7pt]
+      ([xshift=\sx*0.92cm,yshift=\sy*1.24cm]current page.\corner) --
+      ([xshift=\sx*1.48cm,yshift=\sy*1.24cm]current page.\corner);
+  }
+\end{tikzpicture}
+
+\centering
+\vspace*{2.1cm}
+{\fontsize{16}{20}\selectfont\bfseries\color{HustBlue} ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[0.75em]
+{\fontsize{14.5}{18}\selectfont\bfseries KHOA TOÁN -- TIN}\\[0.35em]
+{\normalsize -----\;\tikz[baseline=-0.3ex]{\draw[line width=0.55pt](0,0)rectangle(0.16,0.16);}\;\&\;\tikz[baseline=-0.3ex]{\draw[line width=0.55pt](0,0)rectangle(0.16,0.16);}\;-----}
+
+\vspace{2.3cm}
+\includegraphics[width=3.65cm]{img_pdf/hust_logo.png}
+
+\vspace{2.5cm}
+{\fontsize{23}{28}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN}\\[0.9em]
+\begin{minipage}{0.86\textwidth}
+  \centering\setstretch{1.34}
+  {\fontsize{15}{21}\selectfont\textit{\textbf{Đề bài:}} \textbf{Xây dựng hệ thống thông tin\\Quản lý trung tâm tiếng anh}}
+\end{minipage}
+
+\vspace{1.75cm}
+{\fontsize{13}{17}\selectfont Học phần: \textbf{Lập trình hướng đối tượng (MI4090)} --- Lớp 174374}\\[0.9em]
+{\fontsize{13.5}{18}\selectfont GVHD: \textbf{Trần Ngọc Thăng}}
+
+\vspace{1.2cm}
+{\fontsize{13.5}{18}\selectfont Sinh viên thực hiện:}\\[0.85em]
+{\fontsize{13.5}{18}\selectfont
+\begin{tabular}{@{} l @{\hspace{1.4cm}} l @{}}
+Dương Tất Trung & 202419107
+\end{tabular}}
+
+\vfill
+{\normalsize Hà Nội, tháng 12 năm 2026}
+\vspace*{0.8cm}
+\end{titlepage}
+
+% ==================== PHẦN MỞ ĐẦU ====================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\section*{Checklist đánh giá Nhóm 01 người (MI4090)}
+\addcontentsline{toc}{section}{Checklist đánh giá Nhóm 01 người (MI4090)}
+
+\noindent{\footnotesize Sinh viên: \textbf{Dương Tất Trung (202419107)} \textbar{} Học phần: \textbf{MI4090 -- Lớp 174374 (K69)} \textbar{} Đề tài: \textbf{LexisEdu LMS} \textbar{} Thang điểm: \textbf{10,00đ (Trục I: 4,00đ + Trục II: 6,00đ)}}
+
+\vspace{0.3em}
+{\begingroup
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.14}
+\fontsize{6.6}{7.9}\selectfont
+\noindent\begin{tabular}{| C{0.58cm} | L{5.42cm} | C{1.15cm} | L{6.14cm} | L{2.55cm} |}
+\hline
+\textbf{Mã} & \textbf{Tiêu chí (Nhóm 01 người)} & \textbf{Trang} & \textbf{Nội dung \& tệp minh chứng chính} & \textbf{Trạng thái} \\
+\hline
+\multicolumn{5}{|l|}{\textbf{TRỤC I --- HOÀN THIỆN SẢN PHẨM (4,00đ -- 40\%): Nhóm 1 (2,00đ) \& Nhóm 2 (2,00đ)}} \\
+\hline
+1.1 & Quy mô \& hoàn thiện chức năng cốt lõi ($\geq$4 nhánh BFD, $\geq$5 UC, $\geq$5 Form, $\geq$2 vai trò RBAC). & \pageref{sec:bfd}, \pageref{sec:rbac}, \pageref{sec:ui} & 5 nhánh / 20 lá (Hình~\ref{fig:bfd}); 20 trang HTML + 20 Controllers; 3 vai trò RBAC (Bảng~\ref{tab:rbac}) kèm MFA TOTP riêng cho Admin. & \rednote{Thiếu mục Use Case} \\
+\hline
+1.2 & Master--Detail ($\geq$2), lọc đa tiêu chí ($\geq$2 ĐK + xóa lọc) \& báo cáo ($\geq$3, biểu đồ, xuất Excel/PDF). & \pageref{sec:ui}, \pageref{sec:manual_qa} & 6 màn M--D (\texttt{F1.2.1, F1.2.2, F1.3.1, F1.4.1, F1.4.4, F1.4.5}); 4 báo cáo (\texttt{F1.5.2--F1.5.5}, KPI \texttt{frm019b/c}); SVG, CSV UTF-8 BOM \& PDF. & Đầy đủ \\
+\hline
+1.3 & Dữ liệu mẫu ($\geq$60 dòng, $\geq$7 bảng 3NF, đa kỳ/đa trạng thái). & \pageref{sec:sec} & Bảng~\ref{tab:seed}: \textbf{87 bản ghi Mock} \& \textbf{125 bản ghi live} / 14 bảng; đa trạng thái (\textit{Lê Hoàng Nam}, \textit{LEX-2026-FD11-001}). & Đầy đủ \\
+\hline
+1.4 & Đóng gói clean-room ($\leq$3p), hồ sơ bàn giao (README, Slide, Video 3--5p) \& Git ($\geq$12 commits / $\geq$3 tuần). & \pageref{sec:run} & Chạy tĩnh 0 build (Live Server / \texttt{http.server 5500}); tệp mẫu \texttt{config/app.config.example.js}; bảng tài khoản chạy thử. & \rednote{Git log, Slide, Video nộp riêng} \\
+\hline
+2.1 & UI/UX chuẩn miền (số/ngày \texttt{dd/MM/yyyy}), tách DM vs NV \& Validation 2 lớp. & \pageref{sec:ui} & \texttt{assets/lexisedu.css} tĩnh (không CDN); \texttt{setFieldError()} inline trên 12 màn nhập \& 2 BC lọc ngày; kiểm tra bất biến Domain/Service. & Đầy đủ \\
+\hline
+2.2 & Ổn định E2E, CustomException, mật khẩu băm, SQL tham số \& ACID Rollback. & \pageref{sec:supabase}, \pageref{sec:sec} & 6 lớp lỗi kế thừa \texttt{AppError} (\texttt{DomainErrors.js}); GoTrue hash MK, PostgREST tham số; 7 RPC ACID \& \texttt{MockUnitOfWork} Rollback. & Đầy đủ \\
+\hline
+2.3 & Hiệu năng truy vấn, cấu hình ngoài (+ tệp mẫu) \& tái lập môi trường (0 hard-code). & \pageref{sec:sol}, \pageref{sec:supabase} & \texttt{config/app.config.js} (\texttt{deepFreeze}) \& \texttt{app.config.example.js}; 0 đường dẫn ổ đĩa cứng; Realtime 12/14 bảng. & Đầy đủ \\
+\hline
+2.4 & Chất lượng mã nguồn, Clean Code \& quy ước tổ chức thư mục (DRY, 0 mã thừa). & \pageref{sec:sol} & Tách \texttt{config/}, \texttt{pages/}, \texttt{assets/}, \texttt{supabase/functions/}, \texttt{src/\{domain,bll,dal,ui\}}; 20 trang \texttt{f1.x.y} khớp BFD. & Đầy đủ \\
+\hline
+\multicolumn{5}{|l|}{\textbf{TRỤC II --- ĐỘ HIỂU SÂU PHÂN TÍCH -- THIẾT KẾ -- KIỂM THỬ $\leftrightarrow$ CODE (6,00đ -- 60\%): Nhóm 3 (1,50đ), Nhóm 4 (3,00đ) \& Nhóm 5 (1,50đ)}} \\
+\hline
+3.1 & Khảo sát (4W+1H, biểu mẫu), BFD 3 cấp \& UC $\leftrightarrow$ Menu/Form/Service. & \pageref{sec:4w1h}, \pageref{sec:bfd} & 4W+1H (Bảng~\ref{tab:4w1h}); so sánh 12 tiêu chí TT 09/2021 (Bảng~\ref{tab:canva_compare}); BFD 5 nhánh/20 lá khớp 1--1 với 20 trang \& 20 Controllers. & \rednote{Thiếu mục Use Case} \\
+\hline
+3.2 & Mô hình miền ERD ($\geq$2 n--n có thuộc tính) $\leftrightarrow$ Entity ($\geq$8) \& Enum ($\geq$2). & \pageref{sec:erd}, \pageref{sec:oop} & Hình~\ref{fig:erd}: 14 thực thể (3 n--n: \texttt{T04, T07, T09}; snapshot \texttt{T13}); 17 lớp Entity \& 10 Enum (\texttt{LmsEnums.js}). & Đầy đủ \\
+\hline
+3.3 & Quy tắc nghiệp vụ ($\geq$5) \& RBAC ($\geq$2) $\leftrightarrow$ thân hàm Domain/Service. & \pageref{sec:rbac}, \pageref{sec:br}, \pageref{sec:supabase} & \texttt{BR-01..BR-10} (Bảng~\ref{tab:br10}), ma trận RBAC 3 vai trò; chặn đa tầng UI + BLL + 44 RLS (+ \texttt{aal2} Admin MFA). & Đầy đủ \\
+\hline
+4.1 & UML ($\geq$12 lớp), 6 quan hệ \& CSDL 3NF ($\geq$7 bảng, $\geq$2 n--n) $\leftrightarrow$ Code. & \pageref{sec:oop}, \pageref{sec:db3nf} & Hình~\ref{fig:uml} + 55 lớp xuất khẩu trong \texttt{src/}; Bảng~\ref{tab:schema14}: 14 bảng 3NF (\texttt{T01--T14}, \texttt{T08.attachment\_url}). & Đầy đủ \\
+\hline
+4.2 & Sơ đồ hành vi động (Sequence/State, $\geq$2) $\leftrightarrow$ IDE Debugger. & \pageref{sec:behavior} & 2 sơ đồ hành vi: State Machine \texttt{Submission}/\texttt{Certificate} (Hình~\ref{fig:state_machine}) \& Sequence \texttt{enrollStudent()} (Hình~\ref{fig:seq_enroll}). & \rednote{Không có IDE Debugging} \\
+\hline
+4.3 & Kiến trúc phân tầng (3-Layer), kiểm toán \texttt{import} \& đánh đổi. & \pageref{sec:arch} & Hình~\ref{fig:arch}: \texttt{UI $\rightarrow$ BLL $\rightarrow$ Domain $\leftarrow$ DAL}; \texttt{src/domain/} thuần JS, 0 \texttt{import} DOM/Supabase. & Đầy đủ \\
+\hline
+4.4 & Đóng gói (bất biến miền), kế thừa, đa hình \& LSP. & \pageref{sec:oop} & Trường \texttt{\#private}, \texttt{Object.freeze()}; cây \texttt{BaseUser $\rightarrow$ Admin/Teacher/Student}; \texttt{Certificate} bất biến \texttt{*\_snap}. & Đầy đủ \\
+\hline
+4.5 & Nguyên lý SOLID cấu trúc (SRP, ISP, DIP/DI) \& Composition Root. & \pageref{sec:arch}, \pageref{sec:oop} & 9 BLL Service (SRP); 4 giao diện kho (\texttt{IRepositories.js}, ISP); \textit{Constructor Injection} tại \texttt{src/appContainer.js} (DIP). & Đầy đủ \\
+\hline
+4.6 & Design Pattern GoF ($\geq$2 mẫu, $\geq$2 nhóm), mở rộng OCP \& đánh đổi. & \pageref{sec:adapter}, \pageref{sec:observer} & \textit{Adapter} (Hình~\ref{fig:adapter}, 2 lớp cụ thể) \& \textit{Observer} (Hình~\ref{fig:observer}, 2 lớp cụ thể) kèm phân tích đánh đổi thiết kế. & Đầy đủ \\
+\hline
+5.1 & Thiết kế ca kiểm thử (EP/BVA/ngoại lệ) \& Unit Test AAA (Fake/Mock). & \pageref{sec:manual_qa}, \pageref{sec:auto_test} & 20 bảng kịch bản thủ công + 123 ảnh (Mục~\ref{sec:manual_qa}); \textbf{24 Unit Tests (\texttt{UT-01..UT-24})} tại \texttt{tests/unit/domainAndServices.test.js} (0 cần CSDL). & Đầy đủ \\
+\hline
+5.2 & Kiểm thử tích hợp đa bảng, Rollback tiêm lỗi, báo cáo \& RBAC. & \pageref{sec:auto_test} & \textbf{33 Integration Tests (\texttt{IT-01..IT-33})} tại \texttt{tests/integration/academicFlows.test.js} (ACID/Rollback, RBAC, báo cáo \& MFA). & Đầy đủ \\
+\hline
+5.3 & Live Fault-Injection, IDE Debugging \& hồi quy. & \pageref{sec:auto_test} & Chạy \texttt{node --test}: \textbf{57/57 PASS (0,59s)}; 3 kịch bản kiểm thử tiêm lỗi (Fault-Injection). & \rednote{Không có IDE Debugging} \\
+\hline
+\end{tabular}
+\endgroup}
+
+\vspace{0.45em}
+\noindent{\scriptsize\textbf{Kết luận checklist:} \textbf{15/20 tiêu chí} có đầy đủ minh chứng trong báo cáo (\texttt{1.2, 1.3, 2.1--2.4, 3.2, 3.3, 4.1, 4.3--4.6, 5.1, 5.2}); \textbf{5/20 tiêu chí} còn thiếu một phần minh chứng trong báo cáo: \rednote{1.1, 3.1 (thiếu mục Use Case)}, \rednote{1.4 (thiếu Git log, Slide và Video --- nộp riêng)} và \rednote{4.2, 5.3 (không có minh chứng IDE Debugging)}.}
+
+\newpage
+\section*{Tóm tắt dự án}
+\addcontentsline{toc}{section}{Tóm tắt dự án}
+
+Báo cáo này trình bày toàn bộ quy trình khảo sát, phân tích, thiết kế hướng đối tượng, cài đặt và kiểm thử hệ thống \textbf{LexisEdu LMS} --- nền tảng quản lý học tập trực tuyến tinh gọn dành cho trung tâm tiếng Anh. Hệ thống được xây dựng theo đúng tinh thần của học phần Lập trình hướng đối tượng (MI4090), kết hợp cơ sở pháp lý từ Thông tư 09/2021/TT-BGDĐT với kiến trúc phân tầng ba lớp, thiết kế hướng đối tượng tuân thủ nguyên lý SOLID, hai mẫu thiết kế GoF (\textit{Adapter} và \textit{Observer}) và cơ sở dữ liệu quan hệ chuẩn 3NF triển khai thực tế trên Supabase Cloud (\texttt{lexisLMS SA}, mã dự án \texttt{hokvcdpcbkkvuqkknfjb}).
+
+Mọi số liệu, sơ đồ, đoạn mã, tên hàm và kết quả kiểm thử trong báo cáo phản ánh trực tiếp mã nguồn \texttt{web/LTHDT} và cơ sở dữ liệu live \texttt{lexisLMS SA} tại tháng 12/2026.
+
+\subsection*{Bảng tự kê khai khối lượng}
+\addcontentsline{toc}{subsection}{Bảng tự kê khai khối lượng}
+
+\begin{table}[H]
+\centering
+\caption{Tự kê khai khối lượng thực tế đối chiếu định mức Nhóm 01 người (MI4090)}\label{tab:selfdeclare}
+\small
+\begin{tabular}{| L{4.2cm} | C{2.6cm} | C{3.0cm} | L{5.4cm} |}
+\hline
+\textbf{Hạng mục kê khai} & \textbf{Định mức N1} & \textbf{Thực tế đạt} & \textbf{Chi tiết} \\
+\hline
+Nhánh BFD cấp 2 & $\geq$4 (chuẩn 5) & 5 nhánh (20 lá) & 3 nhánh chung (\texttt{F1.1, F1.2, F1.5}) + 2 nhánh riêng (\texttt{F1.3, F1.4}). \\
+\hline
+Trang giao diện & $\geq$5 ($\leq$40\% DM đơn) & 20 trang HTML & 1 trang đăng nhập (\texttt{index.html}) + 19 màn hình nghiệp vụ. \\
+\hline
+Màn hình Master--Detail & $\geq$2 màn hình & 6 màn hình & \texttt{F1.2.1, F1.2.2, F1.3.1, F1.4.1, F1.4.4, F1.4.5}. \\
+\hline
+Báo cáo thống kê đầu ra & $\geq$3 ($\geq$1 biểu đồ) & 4 nhóm (\texttt{F1.5.2--F1.5.5}) & 2 chỉ số KPI giảng dạy (\texttt{frm019b}, \texttt{frm019c}), biểu đồ SVG, CSV/PDF. \\
+\hline
+Vai trò phân quyền RBAC & $\geq$2 vai trò & 3 vai trò & Admin, Giảng viên, Học viên; kèm MFA TOTP tùy chọn riêng cho Admin. \\
+\hline
+Lớp xuất khẩu trong \texttt{src/} & $\geq$12 lớp & 55 lớp & 17 Entity, 9 BLL Service, 6 Error, 5 Iface DAL, 3 Adapter, 5 Observer, v.v. \\
+\hline
+Bảng CSDL chuẩn 3NF & $\geq$7 ($\geq$2 n--n) & 14 bảng (3 n--n) & \texttt{T01--T14}, chế độ 2--2--8--2; bảng liên kết: \texttt{T04, T07, T09}. \\
+\hline
+Design Pattern GoF & $\geq$2 mẫu ($\geq$2 nhóm) & 2 mẫu (2 nhóm) & Adapter (Structural) và Observer (Behavioral). \\
+\hline
+Dữ liệu mẫu & $\geq$60 dòng / $\geq$7 bảng & 87 Mock / 125 live & Đếm từ \texttt{mockSupabaseSeed.js} và DB live \texttt{lexisLMS SA} (14 bảng). \\
+\hline
+Kiểm thử tự động (UT + IT) & $\geq$14 ($\geq$10 UT + $\geq$4 IT) & 57/57 PASS (0 fail) & 24 UT + 33 IT (\texttt{node --test}, 0,59s, không cần CSDL thật). \\
+\hline
+Ảnh kiểm thử thủ công & Theo kịch bản & 123 ảnh & Lưu tại \texttt{tests/images/}; bản nén chèn PDF trong \texttt{report/img\_pdf/}. \\
+\hline
+\end{tabular}
+\end{table}
+
+\newpage
+{\setstretch{1.02}\small
+\tableofcontents
+\vspace{0.6em}
+\listoffigures
+\vspace{0.4em}
+\listoftables}
+
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==================== NỘI DUNG 5 CHƯƠNG ====================
+\input{sections/ch1_khao_sat}
+\input{sections/ch2_phan_tich}
+\input{sections/ch3_thiet_ke}
+\input{sections/ch4_cai_dat}
+\input{sections/ch5_kiem_thu}
+
+% ==================== KẾT LUẬN & HƯỚNG PHÁT TRIỂN ====================
+\newpage
+\section*{Kết luận và hướng phát triển}
+\addcontentsline{toc}{section}{Kết luận và hướng phát triển}
+
+Qua năm giai đoạn khảo sát, phân tích, thiết kế, cài đặt và kiểm thử, hệ thống \textbf{LexisEdu LMS} đã vận hành ổn định trên cả chế độ dữ liệu mẫu cục bộ lẫn nền tảng trực tuyến Supabase Cloud (\texttt{lexisLMS SA}). Điểm mạnh cốt lõi của đề tài nằm ở tính nhất quán từ lược đồ 14 bảng chuẩn 3NF, kiến trúc ba lớp không rò rỉ phụ thuộc vào miền nghiệp vụ, hai mẫu thiết kế GoF thực sự gánh trách nhiệm tách biệt nguồn dữ liệu và phát thông báo, đến các nghiệp vụ đặc thù của trung tâm tiếng Anh như đánh giá 4 kỹ năng linh hoạt, phòng thi chống rời tab, chứng chỉ Snapshot bất biến, báo cáo năng lực không vấp nghịch lý Simpson và cơ chế công tắc xác thực hai lớp TOTP riêng cho Admin.
+
+Theo đánh giá trên 12 tiêu chí của Thông tư 09/2021/TT-BGDĐT, hệ thống đạt \textbf{9,5 / 12 tiêu chí (79,2\%)}, và có thể đạt \textbf{10,0 / 12 (83,3\%)} khi tính cơ chế TOTP MFA tùy chọn cho tài khoản Admin tại Tiêu chí 12.
+
+% ==================== TÀI LIỆU THAM KHẢO ====================
+\section*{Tài liệu tham khảo}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+
+\begin{enumerate}
+  \item Bộ Giáo dục và Đào tạo (2021), \textit{Thông tư số 09/2021/TT-BGDĐT quy định về quản lý và tổ chức dạy học trực tuyến trong cơ sở giáo dục phổ thông và cơ sở giáo dục thường xuyên}.
+  \item Bộ Giáo dục và Đào tạo (2018), \textit{Thông tư số 21/2018/TT-BGDĐT ban hành Quy chế tổ chức và hoạt động của trung tâm ngoại ngữ, tin học}.
+  \item Chính phủ (2024), \textit{Nghị định số 125/2024/NĐ-CP quy định về điều kiện đầu tư và hoạt động trong lĩnh vực giáo dục}.
+  \item Gamma, E., Helm, R., Johnson, R., \& Vlissides, J. (1994), \textit{Design Patterns: Elements of Reusable Object-Oriented Software}, Addison-Wesley.
+  \item Martin, R. C. (2017), \textit{Clean Architecture: A Craftsman's Guide to Software Structure and Design}, Prentice Hall.
+  \item Supabase Documentation (2026), \textit{Row Level Security, Auth Multi-Factor Authentication (TOTP), Edge Functions, Storage and Realtime}, \url{https://supabase.com/docs}.
+  \item ISO/IEC 25023 (2016), \textit{Systems and software engineering --- Measurement of system and software product quality}.
+\end{enumerate}
+
+\end{document}

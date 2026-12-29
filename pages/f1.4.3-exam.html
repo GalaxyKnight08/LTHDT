@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.4.3 — Phòng thi trực tuyến toàn màn hình | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <!-- Proctored Fullscreen Exam Bar -->
+    <header class="sticky top-0 z-20 bg-light-inverse-surface text-light-inverse-on-surface border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto px-4 sm:px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <a href="f1.4.2-homework.html" aria-label="Quay lại cổng bài tập" title="Quay lại cổng học tập" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-highest/20 text-light-inverse-on-surface hover:bg-light-surface-container-highest/30 shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <h1 id="exam-header-title" class="font-title text-title-md truncate">Phòng thi giám sát trực tuyến</h1>
+            <span id="exam-header-sub" class="font-label text-label-sm opacity-90 truncate">Đang nạp thông tin thí sinh...</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="exam-selector" aria-label="Chọn bài kiểm tra" class="w-full sm:w-auto sm:max-w-[260px] rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+          <div class="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm bg-light-error-container text-light-on-error-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span>
+            <span id="violation-counter" class="font-label text-label-sm tabular-nums">Rời tab: 0 / 3</span>
+          </div>
+          <div class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-surface-container-lowest text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">timer</span>
+            <span id="countdown-clock" class="font-mono text-mono-md tabular-nums">01:30:00</span>
+          </div>
+          <button id="btn-submit-exam" type="button" class="px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+            Nộp bài thi
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-lg flex flex-col gap-3">
+          <h2 id="exam-structure-heading" class="font-title text-title-md text-light-on-surface">Cấu trúc bài thi</h2>
+          <div class="flex flex-col gap-1.5" id="section-tabs"></div>
+          <div class="pt-2 border-t border-light-outline-variant flex flex-col gap-2">
+            <button id="btn-fullscreen" type="button" class="w-full px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant hover:border-light-primary font-label text-label-sm">Bật chế độ toàn màn hình</button>
+            <button id="btn-sim-violation" type="button" class="hidden w-full px-3 py-2 rounded bg-light-error-container text-light-on-error-container hover:opacity-90 font-label text-label-sm">Mô phỏng sự kiện Rời tab</button>
+          </div>
+        </article>
+
+        <!-- Violation Log -->
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-lg flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-lg text-light-on-surface">Nhật ký giám sát</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tự động ghi nhận</span>
+          </div>
+          <div id="violation-log-list" class="flex flex-col gap-2 max-h-[300px] overflow-y-auto"></div>
+        </article>
+      </aside>
+
+      <section class="lg:col-span-8 flex flex-col gap-gutter-md">
+        <article id="exam-prompt-card" class="hidden rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-lg flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-light-primary">YÊU CẦU ĐỀ BÀI</span>
+            <button id="btn-open-exam-prompt" type="button" class="hidden px-3 py-1 rounded bg-light-surface-container-low border border-light-outline-variant text-light-primary hover:bg-light-surface-container font-label text-label-sm">Xem tệp đề bài</button>
+          </div>
+          <p id="exam-prompt-desc" class="font-body text-body-md text-light-on-surface whitespace-pre-wrap"></p>
+          <span id="exam-prompt-file-label" class="hidden font-mono text-[12px] text-light-on-surface-variant truncate"></span>
+          <div id="exam-prompt-preview" class="hidden"></div>
+        </article>
+        <article id="exam-workspace" class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-lg"></article>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/examController.js"></script>
+</body>
+</html>

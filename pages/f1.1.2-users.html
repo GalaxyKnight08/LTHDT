@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.1.2 — Quản lý tài khoản &amp; phân quyền | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.1.2 · QUẢN TRỊ TÀI KHOẢN</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Cấp mới, phân vai trò &amp; khóa/mở tài khoản</h1>
+        </div>
+        <button id="btn-new-user" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+          <span>Cấp tài khoản mới</span>
+        </button>
+      </div>
+
+      <!-- Multi-criteria Filter Bar -->
+      <section class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+        <label class="md:col-span-5 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tìm kiếm (Tên hoặc SĐT)</span>
+          <input id="filter-search" type="text" placeholder="Nhập họ tên hoặc số điện thoại..." class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+        </label>
+        <label class="md:col-span-3 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Vai trò</span>
+          <select id="filter-role" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <option value="">Tất cả vai trò</option>
+            <option value="ADMIN">Admin</option>
+            <option value="TEACHER">Giảng viên</option>
+            <option value="STUDENT">Học viên</option>
+          </select>
+        </label>
+        <label class="md:col-span-2 flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Trạng thái</span>
+          <select id="filter-status" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+            <option value="">Tất cả</option>
+            <option value="ACTIVE">Đang hoạt động</option>
+            <option value="LOCKED">Đã khóa</option>
+          </select>
+        </label>
+        <div class="md:col-span-2 flex">
+          <button id="btn-clear-filter" type="button" class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container font-label text-label-lg">Xóa lọc</button>
+        </div>
+      </section>
+
+      <!-- Master-Detail Split -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <article class="lg:col-span-5 rounded bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+          <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-lg">Danh sách tài khoản</span>
+            <span id="users-count" class="font-mono text-mono-md text-light-on-surface-variant">0</span>
+          </div>
+          <div id="users-list" class="max-h-[540px] overflow-y-auto"></div>
+        </article>
+
+        <article class="lg:col-span-7 rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-gutter-md border-b border-light-outline-variant">
+            <h2 id="detail-title" class="font-headline text-headline-md text-light-on-surface">Chi tiết tài khoản</h2>
+            <span id="detail-id-badge" class="font-mono text-mono-md px-2 py-1 rounded bg-light-surface-container-low border border-light-outline-variant shrink-0 whitespace-nowrap"></span>
+          </div>
+
+          <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">Hệ thống lưu trữ lịch sử học tập nên không xóa vĩnh viễn tài khoản; sử dụng <strong>Khóa tài khoản</strong> khi cần ngưng truy cập.</span>
+          </div>
+
+          <form id="user-form" novalidate class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg">Số điện thoại đăng nhập *</span>
+              <input id="input-phone" type="tel" inputmode="tel" placeholder="09xxxxxxxx" required aria-describedby="err-input-phone" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+              <span id="err-input-phone" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg">Họ và tên *</span>
+              <input id="input-fullname" type="text" required aria-describedby="err-input-fullname" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+              <span id="err-input-fullname" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg">Vai trò phân quyền *</span>
+              <select id="input-role" aria-describedby="err-input-role" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                <option value="ADMIN">Admin (Quản trị viên)</option>
+                <option value="TEACHER">Giảng viên</option>
+                <option value="STUDENT">Học viên</option>
+              </select>
+              <span id="err-input-role" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg">Mã định danh đăng nhập (tự đồng bộ)</span>
+              <input id="input-email" type="text" disabled placeholder="Tự tạo từ số điện thoại" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-2 font-mono text-mono-md text-light-on-surface-variant">
+            </label>
+            <label id="pwd-create-group" class="md:col-span-2 hidden flex flex-col gap-1">
+              <span class="font-label text-label-lg">Mật khẩu khởi tạo (tối thiểu 8 ký tự) *</span>
+              <input id="input-password" type="password" aria-describedby="err-input-password" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+              <span id="err-input-password" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+            </label>
+
+            <div class="md:col-span-2 pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span id="detail-meta" class="font-body text-body-md text-light-on-surface-variant"></span>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <button id="btn-toggle-lock" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-warning text-warning hover:bg-light-surface-container-low font-label text-label-lg">Khóa tài khoản</button>
+                <button id="btn-edit-user" type="button" class="hidden px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-primary text-light-primary hover:bg-light-surface-container-low font-label text-label-lg">Sửa</button>
+                <button id="btn-cancel-user" type="button" class="hidden px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">Hủy</button>
+                <button id="btn-save-user" type="submit" class="hidden px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">Lưu thay đổi</button>
+              </div>
+            </div>
+          </form>
+
+          <section id="reset-pwd-section" class="hidden pt-gutter-lg border-t border-light-outline-variant flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">key</span>
+              <h3 class="font-headline text-headline-md text-light-on-surface">Đặt lại mật khẩu</h3>
+            </div>
+            <p id="reset-pwd-self-note" class="hidden font-body text-body-md text-light-on-surface-variant">
+              Để đổi mật khẩu của chính bạn, vui lòng thao tác tại <a href="f1.1.3-profile.html" class="text-light-primary underline hover:opacity-80">Hồ sơ &amp; Mật khẩu</a>.
+            </p>
+            <form id="reset-pwd-form" novalidate class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Mật khẩu mới (tối thiểu 8 ký tự) *</span>
+                <input id="reset-pwd-new" type="password" autocomplete="new-password" required aria-describedby="err-reset-pwd-new" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                <span id="err-reset-pwd-new" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Xác nhận mật khẩu mới *</span>
+                <input id="reset-pwd-confirm" type="password" autocomplete="new-password" required aria-describedby="err-reset-pwd-confirm" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                <span id="err-reset-pwd-confirm" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+              <div class="md:col-span-2 flex justify-end">
+                <button id="btn-reset-password" type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-secondary text-light-on-secondary hover:opacity-90 font-label text-label-lg">Đặt lại mật khẩu</button>
+              </div>
+            </form>
+          </section>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/usersController.js"></script>
+</body>
+</html>

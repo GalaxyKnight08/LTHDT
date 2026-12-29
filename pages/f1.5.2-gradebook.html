@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.5.2 — Báo cáo bảng điểm lớp học | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.5.2 · BÁO CÁO BẢNG ĐIỂM LỚP HỌC</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Báo cáo bảng điểm &amp; kết quả hoàn thành theo lớp</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm print:hidden">
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_view</span><span>Xuất CSV</span>
+          </button>
+          <button id="btn-export-pdf" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span><span>Xuất PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md grid grid-cols-1 md:grid-cols-3 gap-gutter-md print:hidden">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Khóa học</span>
+          <select id="filter-course" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Lớp học</span>
+          <select id="filter-class" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Bài đánh giá</span>
+          <select id="filter-assessment" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+        </label>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Điểm trung bình lớp (Overall)</span>
+          <span id="m-avg" class="font-display text-display-lg text-light-primary tabular-nums">0</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Tính trên các bài đã chấm điểm</span>
+        </article>
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tỷ lệ đạt chuẩn đầu ra</span>
+          <span id="m-pass-rate" class="font-display text-display-lg text-light-secondary tabular-nums">0%</span>
+          <span id="m-pass-note" class="font-body text-body-md text-light-on-surface-variant">0 / 0 học viên đạt chuẩn</span>
+        </article>
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tiến độ chấm điểm</span>
+          <span id="m-graded" class="font-display text-display-lg text-light-on-surface tabular-nums">0 / 0</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Bài nộp đã có kết quả chấm</span>
+        </article>
+      </section>
+
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                <th class="px-gutter-lg py-3 font-label text-label-sm text-light-on-surface-variant">Học viên / Lớp</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Listening</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Speaking</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Reading</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Writing</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Overall</th>
+                <th class="px-gutter-lg py-3 font-label text-label-sm text-light-on-surface-variant">Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="gradebook-tbody" class="divide-y divide-light-outline-variant"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/gradebookReportController.js"></script>
+</body>
+</html>

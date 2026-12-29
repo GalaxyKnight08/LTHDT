@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.4.1 — Tạo lập bài tập, đề thi &amp; kết quả | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.4.1 · ĐÁNH GIÁ 4 KỸ NĂNG &amp; ĐỀ THI</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Tạo lập bài tập, đề kiểm tra &amp; kết quả</h1>
+          <label class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="font-label text-label-lg text-light-on-surface-variant">Lớp học:</span>
+            <select id="select-class" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+          </label>
+        </div>
+        <button id="btn-new-assessment" type="button" class="inline-flex items-center gap-2 px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>Tạo bài đánh giá mới</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section class="lg:col-span-5 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between px-1">
+            <span id="assess-count" class="font-label text-label-lg">Danh sách bài đánh giá (0)</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Xóa khi chưa có bài nộp</span>
+          </div>
+          <div id="assess-list" class="flex flex-col gap-gutter-sm"></div>
+        </section>
+
+        <section class="lg:col-span-7">
+          <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-lg">
+            <header class="pb-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+              <h2 id="assess-editor-title" class="font-headline text-headline-md text-light-on-surface">Chi tiết bài đánh giá</h2>
+              <span id="assess-id-badge" class="font-mono text-mono-md px-2 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant shrink-0 whitespace-nowrap"></span>
+            </header>
+
+            <form id="assess-form" novalidate class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <label class="md:col-span-2 flex flex-col gap-1">
+                <span class="font-label text-label-lg">Tiêu đề bài tập / đề kiểm tra *</span>
+                <input id="asm-title" type="text" required aria-describedby="err-asm-title" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                <span id="err-asm-title" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Phân loại *</span>
+                <select id="asm-type" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md disabled:bg-light-surface-container-low">
+                  <option value="HOMEWORK">Bài tập thường xuyên</option>
+                  <option value="QUIZ_EXAM">Đề kiểm tra / Thi</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Hạn nộp *</span>
+                <input id="asm-due" type="datetime-local" required aria-describedby="err-asm-due" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+                <span id="err-asm-due" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Thời lượng làm bài (phút)</span>
+                <input id="asm-duration" type="number" min="1" placeholder="Ví dụ: 90" aria-describedby="err-asm-duration" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+                <span id="err-asm-duration" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Ngưỡng rời tab tối đa (1–10)</span>
+                <input id="asm-max-viol" type="number" min="1" max="10" value="3" aria-describedby="err-asm-max-viol" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+                <span id="err-asm-max-viol" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+
+              <div class="md:col-span-2 flex flex-col gap-1 py-1">
+                <div class="flex flex-wrap gap-x-6 gap-y-2">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="asm-proctored" type="checkbox" class="rounded border-light-outline-variant text-light-primary">
+                    <span class="font-label text-label-lg">Bật giám sát phòng thi toàn màn hình</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="asm-final" type="checkbox" aria-describedby="err-asm-final" class="rounded border-light-outline-variant text-light-primary">
+                    <span class="font-label text-label-lg">Kỳ thi cuối kỳ duy nhất (dùng xét chứng chỉ)</span>
+                  </label>
+                </div>
+                <span id="err-asm-final" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </div>
+
+              <div class="md:col-span-2 rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-light-on-surface">Chọn kỹ năng áp dụng</span>
+                  <span id="rubric-mode-badge" class="px-2 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">Chung 1 phần</span>
+                </div>
+                <p id="rubric-mode-hint" class="font-label text-label-sm text-light-on-surface-variant">Cần chọn ít nhất một kỹ năng để tạo bài đánh giá.</p>
+                <div id="rubric-skills-panel" class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="rubric-weight-hint" class="font-label text-label-sm text-light-on-surface">Chọn ít nhất một kỹ năng; từ hai kỹ năng trở lên có thể nhập trọng số.</span>
+                    <div class="flex items-center gap-2">
+                      <button id="btn-rubric-even" type="button" class="hidden px-2.5 py-0.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:bg-light-surface-container font-label text-label-sm">Chia đều</button>
+                      <span id="rubric-sum-badge" class="hidden px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-md tabular-nums">Tổng: 100%</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="flex flex-col gap-1">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input id="skill-chk-l" type="checkbox" class="rounded border-light-outline-variant text-light-primary">
+                        <span class="font-label text-label-sm">Listening</span>
+                      </label>
+                      <div id="rubric-weight-l" class="hidden"><input id="rub-l" type="number" min="1" max="100" value="0" aria-label="Trọng số Listening phần trăm" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1.5 font-mono text-mono-md disabled:bg-light-surface-container-low disabled:opacity-50"></div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input id="skill-chk-s" type="checkbox" class="rounded border-light-outline-variant text-light-primary">
+                        <span class="font-label text-label-sm">Speaking</span>
+                      </label>
+                      <div id="rubric-weight-s" class="hidden"><input id="rub-s" type="number" min="1" max="100" value="0" aria-label="Trọng số Speaking phần trăm" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1.5 font-mono text-mono-md disabled:bg-light-surface-container-low disabled:opacity-50"></div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input id="skill-chk-r" type="checkbox" class="rounded border-light-outline-variant text-light-primary">
+                        <span class="font-label text-label-sm">Reading</span>
+                      </label>
+                      <div id="rubric-weight-r" class="hidden"><input id="rub-r" type="number" min="1" max="100" value="0" aria-label="Trọng số Reading phần trăm" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1.5 font-mono text-mono-md disabled:bg-light-surface-container-low disabled:opacity-50"></div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input id="skill-chk-w" type="checkbox" class="rounded border-light-outline-variant text-light-primary">
+                        <span class="font-label text-label-sm">Writing</span>
+                      </label>
+                      <div id="rubric-weight-w" class="hidden"><input id="rub-w" type="number" min="1" max="100" value="0" aria-label="Trọng số Writing phần trăm" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-2 py-1.5 font-mono text-mono-md disabled:bg-light-surface-container-low disabled:opacity-50"></div>
+                    </div>
+                  </div>
+                  <span id="err-rubric-sum" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                </div>
+              </div>
+
+              <label class="md:col-span-2 flex flex-col gap-1">
+                <span class="font-label text-label-lg">Yêu cầu đề bài &amp; hướng dẫn làm bài</span>
+                <textarea id="asm-desc" rows="3" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md"></textarea>
+              </label>
+
+              <div class="md:col-span-2 rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex flex-col gap-2">
+                <span class="font-label text-label-sm text-light-on-surface">Tệp đề bài đính kèm (tùy chọn — PDF, Audio, Video, Ảnh, tối đa 25 MB)</span>
+                <input id="asm-file" type="file" accept=".pdf,audio/*,video/mp4,video/webm,image/png,image/jpeg,image/webp" aria-describedby="err-asm-file asm-upload-status" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+                <span id="err-asm-file" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="asm-attachment-url" type="text" placeholder="Hoặc dán URL đề bài (https://...)" aria-describedby="err-asm-attachment-url" class="flex-1 min-w-0 rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-mono text-[12px]">
+                  <button id="btn-open-asm-file" type="button" class="hidden px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:bg-light-surface-container font-label text-label-sm shrink-0">Mở tệp</button>
+                  <button id="btn-clear-asm-file" type="button" class="hidden px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-error hover:bg-light-error-container font-label text-label-sm shrink-0">Gỡ tệp</button>
+                </div>
+                <span id="err-asm-attachment-url" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+                <span id="asm-upload-status" class="font-label text-label-sm text-light-on-surface-variant">Chưa có tệp đề bài đính kèm.</span>
+              </div>
+
+              <footer class="md:col-span-2 pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btn-del-asm" type="button" class="px-gutter-md py-2 rounded font-label text-label-lg">Xóa đề</button>
+                  <span id="del-asm-hint" class="font-body text-body-md text-light-on-surface-variant"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btn-edit-asm" type="button" class="hidden px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-primary text-light-primary hover:bg-light-surface-container-low font-label text-label-lg">Sửa</button>
+                  <button id="btn-cancel-asm" type="button" class="hidden px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg">Hủy</button>
+                  <button id="btn-save-asm" type="submit" class="hidden px-gutter-lg py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">Lưu thay đổi</button>
+                </div>
+              </footer>
+            </form>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/assessmentsController.js"></script>
+</body>
+</html>

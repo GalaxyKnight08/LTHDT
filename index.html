@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.1.1 — Đăng nhập &amp; điều hướng vai trò | LexisEdu LMS</title>
+  <link rel="stylesheet" href="assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between bg-light-surface px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl">
+
+    <header class="w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">LexisEdu LMS</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant">Chuẩn Thông tư 09/2021/TT-BGDĐT</span>
+        </div>
+      </div>
+      <span role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_done</span>
+        <span id="mode-badge-text" class="font-label text-label-sm">Supabase Auth &amp; Database</span>
+      </span>
+    </header>
+
+    <main class="w-full max-w-5xl mx-auto my-auto py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <section class="lg:col-span-6 flex flex-col gap-gutter-lg pr-0 lg:pr-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-primary">F1.1.1 · XÁC THỰC &amp; ĐIỀU HƯỚNG</span>
+          <h1 class="font-display text-display-lg text-light-on-surface text-balance">
+            Cổng học tập và quản lý đào tạo tiếng Anh
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Đăng nhập một cửa cho ba vai trò. Hệ thống tự động kiểm tra trạng thái tài khoản, thời hạn phiên làm việc và điều hướng về đúng không gian nghiệp vụ.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+          <span id="demo-hint-text" class="font-label text-label-lg text-light-on-surface">Chọn nhanh tài khoản để điền số điện thoại</span>
+          <div class="grid grid-cols-1 gap-gutter-sm">
+            <button type="button" id="role-btn-admin" class="text-left rounded bg-light-surface-container-low border border-light-primary p-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">admin_panel_settings</span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-light-on-surface">Admin (Quản trị viên)</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">0901234001 · Khóa học, Lớp &amp; Ghi danh</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-light-primary">/courses</span>
+            </button>
+
+            <button type="button" id="role-btn-teacher" class="text-left rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-[20px] text-light-secondary" aria-hidden="true">school</span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-light-on-surface">Giảng viên</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">0901234011 · Lớp phụ trách &amp; Thông báo</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-light-on-surface-variant">/classes</span>
+            </button>
+
+            <button type="button" id="role-btn-student" class="text-left rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-[20px] text-light-tertiary" aria-hidden="true">person</span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-light-on-surface">Học viên</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant">0987654001 · Lớp đang học &amp; Thông báo</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-light-on-surface-variant">/enrollments</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="lg:col-span-6 flex justify-center lg:justify-end">
+        <article class="w-full max-w-md rounded bg-light-surface-container-lowest border border-light-outline-variant p-5 sm:p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Đăng nhập tài khoản</h2>
+              <button type="button" id="btn-sim-expired" class="hidden inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+                <span class="font-label text-label-sm">Mô phỏng hết phiên</span>
+              </button>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Nhập số điện thoại và mật khẩu được cấp để truy cập cổng đào tạo.
+            </p>
+          </header>
+
+          <div id="session-expired-alert" class="hidden rounded bg-light-error-container border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm" role="alert">
+            <span class="material-symbols-outlined text-[20px] text-light-on-error-container shrink-0 mt-0.5" aria-hidden="true">lock_clock</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="alert-title" class="font-label text-label-lg text-light-on-error-container">Phiên đăng nhập đã hết hạn</span>
+              <span id="alert-desc" class="font-body text-body-md text-light-on-error-container">Vui lòng đăng nhập lại để tiếp tục thao tác an toàn trên hệ thống.</span>
+            </div>
+          </div>
+
+          <form id="login-form" class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-light-on-surface">Số điện thoại đăng nhập</span>
+              <div class="relative flex items-center">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none">call</span>
+                <input id="login-phone" type="tel" inputmode="tel" autocomplete="tel" value="0901234001" placeholder="09xxxxxxxx" required class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </div>
+              <span class="font-label text-label-sm text-light-on-surface-variant">Dùng số điện thoại đã đăng ký với trung tâm.</span>
+            </label>
+
+            <div class="flex flex-col gap-gutter-xs w-full">
+              <div class="flex items-center justify-between gap-2">
+                <label for="login-password" class="font-label text-label-lg text-light-on-surface">Mật khẩu</label>
+                <span class="font-label text-label-sm text-light-on-surface-variant">Tối thiểu 8 ký tự</span>
+              </div>
+              <div class="relative flex items-center">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none">lock</span>
+                <input id="login-password" type="password" value="" placeholder="Nhập mật khẩu" autocomplete="current-password" required class="no-native-pwd-reveal w-full rounded bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-11 py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <button type="button" id="btn-toggle-pwd" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute right-1.5 inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low">
+                  <span id="pwd-eye-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="btn-login-submit" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">login</span>
+              <span class="font-label text-label-lg">Đăng nhập vào hệ thống</span>
+            </button>
+          </form>
+
+          <form id="mfa-step-form" novalidate class="hidden flex flex-col gap-gutter-md">
+            <div class="rounded bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">shield</span>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-lg">Bước 2/2 · Xác thực 2 lớp (Admin)</span>
+                <span id="mfa-step-desc" class="font-body text-body-md">Mở Google Authenticator và nhập mã OTP 6 chữ số để hoàn tất đăng nhập.</span>
+              </div>
+            </div>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-lg text-light-on-surface">Mã xác thực OTP (6 chữ số)</span>
+              <input id="mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-describedby="err-mfa-code" class="mfa-otp-input w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface text-center focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <span id="err-mfa-code" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+            </label>
+
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="submit" id="btn-mfa-verify" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change whitespace-nowrap">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
+                <span class="font-label text-label-lg">Xác nhận &amp; đăng nhập</span>
+              </button>
+              <button type="button" id="btn-mfa-back" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-lg whitespace-nowrap">
+                Quay lại
+              </button>
+            </div>
+          </form>
+
+          <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">route</span>
+              <span id="login-route-text" class="font-body text-body-md text-light-on-surface">Sẵn sàng điều hướng: <strong>Admin</strong></span>
+            </div>
+            <span role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-light-secondary-container text-light-on-secondary-container shrink-0">
+              <span class="font-label text-label-sm">Sẵn sàng</span>
+            </span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="w-full max-w-5xl mx-auto pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <span class="font-body text-body-md text-light-on-surface-variant">Trung tâm Ngoại ngữ LexisEdu · Vận hành 24/7 trên trình duyệt</span>
+      <span id="footer-mode-text" class="font-label text-label-sm text-light-on-surface-variant">Xác thực bảo mật · Phân quyền tự động theo vai trò</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/ui/controllers/loginController.js"></script>
+</body>
+</html>

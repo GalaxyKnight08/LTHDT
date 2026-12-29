@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.5.3 — Báo cáo phân bố năng lực 4 kỹ năng | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.5.3 · NĂNG LỰC 4 KỸ NĂNG &amp; CAN THIỆP</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Báo cáo phân bố năng lực 4 kỹ năng</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm print:hidden">
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_view</span><span>Xuất CSV</span>
+          </button>
+          <button id="btn-export-pdf" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span><span>Xuất PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tier 1: Single Unified Filter Bar (Syncs KPIs + All 3 Tabs + CSV) -->
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-3 print:hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Khóa học</span>
+            <select id="filter-course" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Loại bài đánh giá</span>
+            <select id="filter-scope" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+              <option value="ALL">Tất cả bài đã chấm</option>
+              <option value="HOMEWORK">Chỉ bài tập thường xuyên</option>
+              <option value="QUIZ_EXAM">Tất cả đề kiểm tra / thi</option>
+              <option value="FINAL_EXAM">Chỉ kỳ thi cuối kỳ</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="rounded bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="class-filter-label" class="font-label text-label-sm text-light-on-surface">Lớp học áp dụng cho toàn bộ báo cáo</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-cmp-all" type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary font-label text-label-sm">Chọn tất cả</button>
+              <button id="btn-cmp-graded" type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary font-label text-label-sm">Chỉ lớp có điểm</button>
+              <button id="btn-cmp-clear" type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary font-label text-label-sm">Bỏ chọn</button>
+            </div>
+          </div>
+          <div id="compare-class-pills" class="flex flex-wrap items-center gap-2" role="group" aria-label="Chọn các lớp học để xem và so sánh"></div>
+        </div>
+
+        <div id="filter-meta-row" class="flex flex-wrap items-center justify-between gap-2">
+          <span id="mixed-scope-badge" class="hidden comp-scope-badge" role="status">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+            <span id="mixed-scope-text"></span>
+          </span>
+          <span id="sample-meta" class="font-body text-body-md text-light-on-surface-variant">Tổng hợp từ bài đã chấm</span>
+        </div>
+      </section>
+
+      <!-- Tier 1: 4 Interactive KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <button id="kpi-card-strongest" type="button" class="comp-kpi-btn rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Kỹ năng mạnh nhất</span>
+          <span id="kpi-strongest-val" class="font-headline text-headline-lg text-light-primary tabular-nums">—</span>
+          <span id="kpi-strongest-note" class="font-body text-body-md text-light-on-surface-variant">Chưa có dữ liệu</span>
+        </button>
+        <button id="kpi-card-weakest" type="button" class="comp-kpi-btn rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Kỹ năng cần ưu tiên</span>
+          <span id="kpi-weakest-val" class="font-headline text-headline-lg text-warning tabular-nums">—</span>
+          <span id="kpi-weakest-note" class="font-body text-body-md text-light-on-surface-variant">Chưa có dữ liệu</span>
+        </button>
+        <button id="kpi-card-pass" type="button" class="comp-kpi-btn rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tỷ lệ đạt chuẩn đầu ra</span>
+          <span id="kpi-pass-val" class="font-headline text-headline-lg text-light-secondary tabular-nums">0%</span>
+          <span id="kpi-pass-note" class="font-body text-body-md text-light-on-surface-variant">0 / 0 lượt điểm kỹ năng</span>
+        </button>
+        <button id="kpi-card-support" type="button" class="comp-kpi-btn rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Học viên cần hỗ trợ</span>
+          <span id="kpi-support-val" class="font-headline text-headline-lg text-light-error tabular-nums">0</span>
+          <span id="kpi-support-note" class="font-body text-body-md text-light-on-surface-variant">Có ≥1 kỹ năng dưới chuẩn</span>
+        </button>
+      </section>
+
+      <!-- Tier 2: 3-Tab Navigation -->
+      <nav class="comp-tablist print:hidden" role="tablist" aria-label="Các góc nhìn báo cáo năng lực">
+        <button id="tab-overview" type="button" role="tab" data-comp-tab="overview" aria-selected="true" aria-controls="panel-overview" class="comp-tab-btn">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+          <span>Tổng quan kỹ năng</span>
+        </button>
+        <button id="tab-classes" type="button" role="tab" data-comp-tab="classes" aria-selected="false" aria-controls="panel-classes" class="comp-tab-btn">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+          <span>So sánh theo lớp</span>
+          <span id="tab-classes-count" class="comp-tab-badge">0</span>
+        </button>
+        <button id="tab-support" type="button" role="tab" data-comp-tab="support" aria-selected="false" aria-controls="panel-support" class="comp-tab-btn">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">priority_high</span>
+          <span>Học viên cần hỗ trợ</span>
+          <span id="tab-support-count" class="comp-tab-badge">0</span>
+        </button>
+      </nav>
+
+      <!-- Tab 1: Overview (Bullet/Range default + Radar toggle + 4-band distribution) -->
+      <section id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" class="comp-tab-panel flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <article class="lg:col-span-6 rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="pb-gutter-sm border-b border-light-outline-variant flex flex-col gap-1">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Năng lực 4 kỹ năng</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Điểm trung bình, dải thấp–cao và vạch chuẩn đầu ra (thang 0–10)</p>
+            </header>
+            <div id="skill-bullet-chart" class="rounded bg-light-surface-container-low/60 border border-light-outline-variant p-gutter-md"></div>
+          </article>
+
+          <article class="lg:col-span-6 rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="pb-gutter-sm border-b border-light-outline-variant">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Phân bố mức điểm</h2>
+              <p id="dist-meta" class="font-body text-body-md text-light-on-surface-variant">Số lượt bài chấm theo 4 khung điểm</p>
+            </header>
+            <div id="skill-dist-chart" class="rounded bg-light-surface-container-low/60 border border-light-outline-variant p-gutter-md"></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                    <th class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Kỹ năng</th>
+                    <th class="px-2.5 py-2 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">&lt; 5.0</th>
+                    <th class="px-2.5 py-2 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">5.0–6.4</th>
+                    <th class="px-2.5 py-2 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">6.5–7.9</th>
+                    <th class="px-3 py-2 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">≥ 8.0</th>
+                  </tr>
+                </thead>
+                <tbody id="skill-bands-tbody" class="divide-y divide-light-outline-variant"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Tab 2: Class Comparison Matrix + Course Completion -->
+      <section id="panel-classes" role="tabpanel" aria-labelledby="tab-classes" class="hidden comp-tab-panel flex-col gap-gutter-lg">
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="pb-gutter-sm border-b border-light-outline-variant flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface">Ma trận lớp học × 4 kỹ năng</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Bấm một dòng lớp để lọc xem riêng lớp đó · Ký hiệu đạt chuẩn WCAG: ↓ dưới chuẩn, ✓ đạt, ↑ vượt ≥ +1.0</p>
+            </div>
+            <span id="matrix-count" class="font-mono text-mono-md text-light-on-surface-variant">0 lớp</span>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th class="px-3 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Lớp / Giảng viên</th>
+                  <th class="px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Sĩ số</th>
+                  <th class="px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Listening</th>
+                  <th class="px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Speaking</th>
+                  <th class="px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Reading</th>
+                  <th class="px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Writing</th>
+                  <th class="px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Overall</th>
+                  <th class="px-2.5 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Tiến độ bài</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Hoàn thành</th>
+                </tr>
+              </thead>
+              <tbody id="class-matrix-tbody" class="divide-y divide-light-outline-variant"></tbody>
+            </table>
+          </div>
+          <div id="class-grouped-chart" class="rounded bg-light-surface-container-low/60 border border-light-outline-variant p-gutter-md"></div>
+        </article>
+      </section>
+
+      <!-- Tab 3: Intervention List + Canvas-style Bulk Reminder -->
+      <section id="panel-support" role="tabpanel" aria-labelledby="tab-support" class="hidden comp-tab-panel flex-col gap-gutter-md">
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden flex flex-col">
+          <header class="px-4 sm:px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface">Danh sách học viên cần hỗ trợ thêm</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Sắp xếp theo mức thiếu hụt lớn nhất so với chuẩn đầu ra của khóa</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 print:hidden">
+                <span id="support-count" class="font-mono text-mono-md text-light-error">0 học viên</span>
+                <button id="btn-toggle-reminder" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-sm disabled:opacity-40 disabled:cursor-not-allowed">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">campaign</span>
+                  <span>Gửi nhắc nhở nhóm</span>
+                </button>
+              </div>
+            </div>
+            <div id="support-skill-chips" class="flex flex-wrap items-center gap-2 print:hidden" role="group" aria-label="Lọc theo kỹ năng yếu">
+              <button type="button" data-skill-chip="ALL" aria-pressed="true" class="comp-chip">Tất cả kỹ năng</button>
+              <button type="button" data-skill-chip="listening" aria-pressed="false" class="comp-chip">Listening</button>
+              <button type="button" data-skill-chip="speaking" aria-pressed="false" class="comp-chip">Speaking</button>
+              <button type="button" data-skill-chip="reading" aria-pressed="false" class="comp-chip">Reading</button>
+              <button type="button" data-skill-chip="writing" aria-pressed="false" class="comp-chip">Writing</button>
+            </div>
+          </header>
+
+          <!-- Collapsible targeted reminder drawer (Canvas New Analytics style) -->
+          <form id="reminder-form" novalidate class="hidden comp-reminder-panel px-4 sm:px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low/60 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="reminder-target-summary" class="font-label text-label-sm text-light-primary"></span>
+              <button id="btn-cancel-reminder" type="button" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm hover:bg-light-surface-container">Đóng</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+              <label class="md:col-span-5 flex flex-col gap-1">
+                <span class="font-label text-label-sm">Tiêu đề thông báo *</span>
+                <input id="reminder-title" type="text" required aria-describedby="err-reminder-title" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                <span id="err-reminder-title" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+              <label class="md:col-span-5 flex flex-col gap-1">
+                <span class="font-label text-label-sm">Nội dung nhắc nhở *</span>
+                <input id="reminder-content" type="text" required aria-describedby="err-reminder-content" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md">
+                <span id="err-reminder-content" role="alert" class="hidden font-label text-label-sm text-light-error"></span>
+              </label>
+              <div class="md:col-span-2 flex md:pt-5">
+                <button id="btn-send-reminder" type="submit" class="w-full px-3 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-sm">Gửi ngay</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+                  <th class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Học viên</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Lớp / Bài đánh giá</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Kỹ năng dưới chuẩn (Δ)</th>
+                  <th class="px-3 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">Tiến độ bài</th>
+                  <th class="px-4 py-2.5 font-label text-label-sm text-light-on-surface-variant whitespace-nowrap print:hidden">Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="support-students-tbody" class="divide-y divide-light-outline-variant"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/competencyReportController.js"></script>
+</body>
+</html>

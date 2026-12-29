@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.3.2 — Các bài học &amp; hoàn thành bài học | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.3.2 · CÁC BÀI HỌC</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Khai thác học liệu &amp; hoàn thành bài học</h1>
+          <label class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="font-label text-label-lg text-light-on-surface-variant">Lớp đang học:</span>
+            <select id="select-class" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md"></select>
+          </label>
+          <div id="select-class-schedule"></div>
+        </div>
+
+        <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm flex items-center gap-gutter-md">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-light-on-surface-variant">Tiến độ lớp học</span>
+            <span id="student-progress-text" class="font-title text-title-md text-light-secondary tabular-nums">0 / 0 bài (0%)</span>
+          </div>
+          <div class="w-28 h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+            <div id="student-progress-bar" class="h-full bg-light-primary" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section id="curriculum-list" class="lg:col-span-5 flex flex-col gap-gutter-sm"></section>
+        <section class="lg:col-span-7">
+          <article id="curriculum-detail" class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-lg"></article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/curriculumController.js"></script>
+</body>
+</html>

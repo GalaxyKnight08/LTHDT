@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.5.5 — Báo cáo giám sát giảng dạy | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.5.5 · BÁO CÁO GIÁM SÁT HOẠT ĐỘNG GIẢNG DẠY (2 CHỈ SỐ CỐT LÕI)</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Báo cáo giám sát hoạt động giảng dạy</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm print:hidden">
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_view</span><span>Xuất CSV</span>
+          </button>
+          <button id="btn-export-pdf" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span><span>Xuất PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Common Multi-criteria Filter Bar -->
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-gutter-sm print:hidden">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Từ ngày</span>
+          <input id="f-from" type="date" aria-describedby="err-kpi-date-range" class="rounded bg-light-surface-container-low border border-light-outline-variant px-2 py-1.5 font-mono text-mono-md">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Đến ngày</span>
+          <input id="f-to" type="date" aria-describedby="err-kpi-date-range" class="rounded bg-light-surface-container-low border border-light-outline-variant px-2 py-1.5 font-mono text-mono-md">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Khóa học</span>
+          <select id="f-course" class="rounded bg-light-surface-container-low border border-light-outline-variant px-2 py-1.5 font-body text-body-md"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Lớp học</span>
+          <select id="f-class" class="rounded bg-light-surface-container-low border border-light-outline-variant px-2 py-1.5 font-body text-body-md"></select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Giảng viên</span>
+          <select id="f-teacher" class="rounded bg-light-surface-container-low border border-light-outline-variant px-2 py-1.5 font-body text-body-md"></select>
+        </label>
+        <span id="err-kpi-date-range" role="alert" class="hidden sm:col-span-2 md:col-span-5 font-label text-label-sm text-light-error"></span>
+      </section>
+
+      <!-- 2 Sub-Report Tabs -->
+      <div class="flex flex-wrap items-center gap-gutter-xs border-b border-light-outline-variant pb-gutter-sm" role="tablist" aria-label="Chọn chỉ số giảng dạy">
+        <button id="tab-b" type="button" role="tab" aria-selected="true" aria-controls="kpi-panel" data-tab="b" class="px-gutter-md py-2 rounded font-label text-label-lg">Chấm bài đúng hạn (≤ 5 ngày)</button>
+        <button id="tab-c" type="button" role="tab" aria-selected="false" aria-controls="kpi-panel" data-tab="c" class="px-gutter-md py-2 rounded font-label text-label-lg">Thời gian giải đáp TB</button>
+      </div>
+
+      <!-- Active KPI Summary + Detail Table -->
+      <section id="kpi-panel" role="tabpanel" class="flex flex-col gap-gutter-lg"></section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/kpiReportController.js"></script>
+</body>
+</html>

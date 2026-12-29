@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.3.3 — Theo dõi tiến độ hoàn thành bài học theo lớp | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.3.3 · GIÁM SÁT TIẾN ĐỘ BÀI HỌC</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Theo dõi tiến độ hoàn thành bài học theo lớp</h1>
+        </div>
+        <div class="flex flex-col gap-1 items-start sm:items-end">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex flex-wrap items-center gap-2">
+              <span class="font-label text-label-lg text-light-on-surface-variant">Lớp học:</span>
+              <select id="select-class" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md"></select>
+            </label>
+            <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:bg-light-surface-container-low font-label text-label-sm print:hidden">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+              <span>Xuất CSV</span>
+            </button>
+          </div>
+          <div id="select-class-schedule"></div>
+        </div>
+      </div>
+
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tỷ lệ hoàn thành trung bình lớp</span>
+          <span id="metric-avg" class="font-display text-display-lg text-light-primary tabular-nums">0%</span>
+          <span id="metric-lessons-note" class="font-body text-body-md text-light-on-surface-variant">Tính trên 0 bài học đã xuất bản</span>
+        </article>
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Học viên hoàn thành 100%</span>
+          <span id="metric-full" class="font-display text-display-lg text-light-secondary tabular-nums">0 / 0</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Hoàn tất mọi bài học xuất bản</span>
+        </article>
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Học viên cần nhắc nhở</span>
+          <span id="metric-low" class="font-display text-display-lg text-light-error tabular-nums">0</span>
+          <span id="metric-pace-note" class="font-body text-body-md text-light-on-surface-variant">Đánh giá theo nhịp thời gian lớp học</span>
+        </article>
+      </section>
+
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-title text-title-md text-light-on-surface">Bảng theo dõi chi tiết theo học viên</span>
+            <span id="progress-table-meta" class="font-body text-body-md text-light-on-surface-variant"></span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 print:hidden">
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc nhanh theo mức tiến độ">
+              <button type="button" data-progress-filter="ALL" class="px-2.5 py-1 rounded border border-light-primary bg-light-primary text-light-on-primary font-label text-label-sm">Tất cả</button>
+              <button type="button" data-progress-filter="LOW" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">Cần nhắc</button>
+              <button type="button" data-progress-filter="ZERO" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">Chưa học</button>
+              <button type="button" data-progress-filter="FULL" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">Hoàn thành 100%</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="filter-student-search" type="search" aria-label="Tìm học viên theo tên, SĐT hoặc email" placeholder="Tìm tên, SĐT, email..." class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+              <select id="sort-progress" aria-label="Sắp xếp học viên" class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+                <option value="name">Sắp xếp: Tên A–Z</option>
+                <option value="risk">Ưu tiên: Cần nhắc trước</option>
+                <option value="asc">Tiến độ: Thấp → cao</option>
+                <option value="desc">Tiến độ: Cao → thấp</option>
+              </select>
+            </div>
+          </div>
+        </header>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="progress-thead"></thead>
+            <tbody id="progress-tbody" class="divide-y divide-light-outline-variant"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/progressController.js"></script>
+</body>
+</html>

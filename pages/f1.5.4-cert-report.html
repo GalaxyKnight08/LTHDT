@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.5.4 — Báo cáo cấp phát &amp; thu hồi chứng chỉ | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-primary">F1.5.4 · THỐNG KÊ CHỨNG CHỈ THEO KỲ</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Báo cáo cấp phát &amp; thu hồi chứng chỉ</h1>
+        </div>
+        <div class="flex flex-wrap items-end gap-gutter-sm print:hidden">
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_view</span><span>Xuất CSV</span>
+          </button>
+          <button id="btn-export-pdf" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span><span>Xuất PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-md print:hidden">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Từ ngày</span>
+          <input id="from-date" type="date" aria-describedby="err-cert-date-range" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-mono text-mono-md">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Đến ngày</span>
+          <input id="to-date" type="date" aria-describedby="err-cert-date-range" class="rounded bg-light-surface-container-low border border-light-outline-variant px-3 py-1.5 font-mono text-mono-md">
+        </label>
+        <span id="err-cert-date-range" role="alert" class="hidden sm:col-span-2 font-label text-label-sm text-light-error"></span>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tổng chứng chỉ đã cấp trong kỳ</span>
+          <span id="c-total" class="font-display text-display-lg text-light-primary tabular-nums">0</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Lưu trữ bản chụp cố định lúc cấp</span>
+        </article>
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Đang có hiệu lực</span>
+          <span id="c-issued" class="font-display text-display-lg text-light-secondary tabular-nums">0</span>
+          <span id="c-issued-pct" class="font-body text-body-md text-light-on-surface-variant">0% tổng chứng chỉ</span>
+        </article>
+        <article class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Đã thu hồi</span>
+          <span id="c-revoked" class="font-display text-display-lg text-light-error tabular-nums">0</span>
+          <span class="font-body text-body-md text-light-on-surface-variant">Ghi nhận lý do thu hồi bắt buộc</span>
+        </article>
+      </section>
+
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                <th class="px-gutter-lg py-3 font-label text-label-sm text-light-on-surface-variant">Mã chứng chỉ</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Học viên</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Khóa học</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Ngày cấp</th>
+                <th class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">Trạng thái</th>
+                <th class="px-gutter-lg py-3 font-label text-label-sm text-light-on-surface-variant">Lý do thu hồi</th>
+              </tr>
+            </thead>
+            <tbody id="cert-rep-tbody" class="divide-y divide-light-outline-variant"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/certReportController.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F1.2.3 — Ghi danh &amp; trạng thái học viên (Master–Detail) | LexisEdu LMS</title>
+  <link rel="stylesheet" href="../assets/lexisedu.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <header id="app-header"></header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-gutter-lg py-6 sm:py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="pb-gutter-md border-b border-light-outline-variant">
+        <span class="font-label text-label-sm text-light-primary">F1.2.3 · GHI DANH &amp; TRẠNG THÁI THEO HỌC</span>
+        <h1 class="font-headline text-headline-lg text-light-on-surface">Ghi danh &amp; cập nhật trạng thái theo học</h1>
+      </div>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Master: Classes -->
+        <article class="lg:col-span-4 rounded bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
+          <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-lg">Chọn lớp học</span>
+            <span id="classes-count" class="font-mono text-mono-md text-light-on-surface-variant">0</span>
+          </div>
+          <div class="p-gutter-sm border-b border-light-outline-variant">
+            <input id="filter-search" type="text" placeholder="Tìm mã hoặc tên lớp..." class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-1.5 font-body text-body-md">
+          </div>
+          <div id="master-classes-list" class="max-h-[500px] overflow-y-auto"></div>
+        </article>
+
+        <!-- Detail: Enrollments Roster -->
+        <article class="lg:col-span-8 rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 sm:p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div>
+              <h2 id="detail-class-title" class="font-headline text-headline-md text-light-on-surface">Danh sách ghi danh</h2>
+              <p id="detail-class-meta" class="font-body text-body-md text-light-on-surface-variant"></p>
+              <div id="detail-class-schedule"></div>
+            </div>
+            <!-- Dynamic totals (Master-Detail summary) -->
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-center">
+                <div class="font-label text-label-sm text-light-on-surface-variant">Đang học</div>
+                <div id="summary-studying" class="font-mono text-mono-md text-light-primary">0</div>
+              </div>
+              <div class="px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-center">
+                <div class="font-label text-label-sm text-light-on-surface-variant">Hoàn thành</div>
+                <div id="summary-completed" class="font-mono text-mono-md text-light-on-surface">0</div>
+              </div>
+              <div class="px-3 py-1.5 rounded bg-light-surface-container-low border border-light-outline-variant text-center">
+                <div class="font-label text-label-sm text-light-on-surface-variant">Ngừng học</div>
+                <div id="summary-dropped" class="font-mono text-mono-md text-light-error">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="enroll-form-box" class="rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-md">
+            <form id="enroll-form" novalidate class="flex flex-wrap items-end gap-gutter-sm">
+              <label class="flex-1 min-w-[240px] flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Ghi danh học viên vào lớp (tự gửi thông báo cho học viên)</span>
+                <select id="select-student-enroll" aria-describedby="err-select-student-enroll" class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant px-3 py-2 font-body text-body-md"></select>
+              </label>
+              <button id="btn-enroll-submit" type="submit" class="px-gutter-lg py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">Ghi danh học viên</button>
+              <span id="err-select-student-enroll" role="alert" class="hidden w-full font-label text-label-sm text-light-error"></span>
+            </form>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant bg-light-surface-container-low">
+                  <th class="py-2.5 px-3 font-label text-label-sm text-light-on-surface-variant">Học viên</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-light-on-surface-variant">Ngày ghi danh</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-light-on-surface-variant">Hoàn thành</th>
+                  <th class="py-2.5 px-3 font-label text-label-sm text-light-on-surface-variant">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="detail-roster-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="../src/ui/controllers/enrollmentsController.js"></script>
+</body>
+</html>
